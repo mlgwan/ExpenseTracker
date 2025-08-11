@@ -1,4 +1,5 @@
 using ExpenseTracker.Entities;
+using ExpenseTracker.Shared.DTOs.Item;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

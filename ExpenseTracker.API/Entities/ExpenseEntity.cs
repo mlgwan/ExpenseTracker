@@ -11,5 +11,4 @@
         public DateTime Date { get; set; }
     }
 
-    public record CreateExpenseDTO (Guid? ItemId, decimal Cost, DateTime Date);
 }

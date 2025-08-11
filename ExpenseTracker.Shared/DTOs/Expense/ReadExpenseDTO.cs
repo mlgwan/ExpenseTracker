@@ -1,0 +1,11 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ExpenseTracker.Shared.DTOs.Expense
+{
+    public record ReadExpenseDTO(Guid Id, Guid? ItemId, decimal Cost, DateTime Date);
+
+}

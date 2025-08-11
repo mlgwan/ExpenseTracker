@@ -10,5 +10,4 @@
 
     }
 
-    public record CreateItemDTO(string Name, Guid ItemCategoryId);
 }

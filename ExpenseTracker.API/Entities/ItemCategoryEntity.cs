@@ -11,5 +11,4 @@
         public ICollection<ItemEntity> Items { get; set; } = new List<ItemEntity>();
     }
 
-    public record CreateItemCategoryDTO(string Name);
 }
