@@ -13,13 +13,9 @@ public class ExpenseService : IExpenseService
 
     public async Task<IEnumerable<ReadExpenseDto>> GetAllAsync()
     {
-        Console.WriteLine("Calling API...");
 
-        var result = await _httpClient.GetFromJsonAsync<IEnumerable<ReadExpenseDto>>("Expense");
+        return await _httpClient.GetFromJsonAsync<IEnumerable<ReadExpenseDto>>("Expense");
 
-        Console.WriteLine($"Result: {(result == null ? "null" : string.Join(", ", result.Select(r => r.ItemName)))}");
-
-        return result ?? [];
     }
 
     public async Task<ReadExpenseDto> GetById(Guid id)

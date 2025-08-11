@@ -20,7 +20,6 @@ public class ExpenseController : ControllerBase
     }
     #region CREATE
     [HttpPost]
-    [HttpPost]
     public async Task<IActionResult> Create(CreateExpenseDto dto, CancellationToken ct)
     {
         if (dto.ItemId != null) {
@@ -52,20 +51,43 @@ public class ExpenseController : ControllerBase
 
     #region READ
 
-    [HttpGet(Name = "GetExpenses")]
-    public async Task<IActionResult> GetAll()
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<ReadExpenseDto>>> GetAll(CancellationToken ct)
     {
-        var Expenses = await _dbContext.Expenses.ToListAsync();
+        var data = await _dbContext.Expenses
+            .AsNoTracking()
+            .Select(e => new ReadExpenseDto(
+                e.Id,
+                e.ItemId,
+                e.Cost,
+                e.Date,
+                e.Item != null ? e.Item.Name : null))
+            .ToListAsync(ct);
 
-        return Ok(Expenses);
+        return Ok(data);
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ExpenseEntity>> GetById(Guid id, CancellationToken ct)
-    {
-        var Expense = await _dbContext.Expenses.FindAsync([id], ct);
-        return Expense is null ? NotFound() : Ok(Expense);
-    }
+public async Task<ActionResult<ReadExpenseDto>> GetById(Guid id, CancellationToken ct)
+{
+    var expense = await _dbContext.Expenses
+        .AsNoTracking()
+        .Where(e => e.Id == id)
+        .Select(e => new ReadExpenseDto(
+            e.Id,
+            e.ItemId,
+            e.Cost,
+            e.Date,
+            e.Item != null ? e.Item.Name : null))
+                .FirstOrDefaultAsync(ct);
+
+        if (expense is null)
+        { 
+            return NotFound(); 
+        }
+
+    return Ok(expense);
+}
 
     #endregion
 
@@ -88,6 +110,6 @@ public class ExpenseController : ControllerBase
         {
             return NotFound($"No Expense was found with the ID: {id}");
         }
-        #endregion
+    #endregion
     }
 }
