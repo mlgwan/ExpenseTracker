@@ -6,4 +6,6 @@ using System.Threading.Tasks;
 
 namespace ExpenseTracker.Shared.Dto.Item;
 
-public record CreateItemDto(string Name, Guid ItemCategoryId);
+public record CreateItemDto(
+    string Name, 
+    Guid ItemCategoryId);

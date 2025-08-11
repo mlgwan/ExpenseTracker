@@ -6,4 +6,5 @@ using System.Threading.Tasks;
 
 namespace ExpenseTracker.Shared.Dto.ItemCategory;
 
-public record CreateItemCategoryDto(string Name);
+public record CreateItemCategoryDto(
+    string Name);
