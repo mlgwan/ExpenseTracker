@@ -1,13 +1,13 @@
 ﻿namespace ExpenseTracker.Entities
 {
-    public class ItemCategory
+    public class ItemCategoryEntity
     {
-        public ItemCategory()
+        public ItemCategoryEntity()
         {
-            Items = new List<Item>();
+            Items = new List<ItemEntity>();
         }
         public Guid ItemCategoryId { get; set; }
         public string Name { get; set; } = string.Empty;
-        public IList<Item> Items { get; set; }
+        public IList<ItemEntity> Items { get; set; }
     }
 }
