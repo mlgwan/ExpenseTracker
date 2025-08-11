@@ -8,7 +8,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 
-builder.Services.AddHttpClient<ExpenseService>(client =>
+builder.Services.AddHttpClient<IExpenseService, ExpenseService>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUri"] ?? throw new InvalidOperationException("BaseUri not configured"));
 });

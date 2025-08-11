@@ -4,8 +4,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ExpenseTracker.Shared.DTOs.Item
-{
-    public record CreateItemDTO(string Name, Guid ItemCategoryId);
+namespace ExpenseTracker.Shared.Dto.Expense;
 
-}
+public record CreateExpenseDto(Guid? ItemId, decimal Cost, DateTime Date);

@@ -1,28 +1,34 @@
-﻿using ExpenseTracker.Shared.DTOs.Expense;
+﻿using ExpenseTracker.Shared.Dto.Expense;
 
-namespace ExpenseTracker.Frontend.Services
+namespace ExpenseTracker.Frontend.Services;
+
+public class ExpenseService : IExpenseService
 {
-    public class ExpenseService
+    private readonly HttpClient _httpClient;
+
+    public ExpenseService(HttpClient httpClient)
     {
-        private readonly HttpClient _httpClient;
+        _httpClient = httpClient;
+    }
 
-        public ExpenseService(HttpClient httpClient)
-        {
-            _httpClient = httpClient;
-        }
+    public async Task<IEnumerable<ReadExpenseDto>> GetAllAsync()
+    {
+        Console.WriteLine("Calling API...");
 
-        public async Task<IEnumerable<ReadExpenseDTO>> GetAllExpensesAsync()
-        {
-            return await _httpClient.GetFromJsonAsync<IEnumerable<ReadExpenseDTO>>("api/expense");
-        }
-        public async Task<ReadExpenseDTO> GetExpense(Guid id)
-        {
-            return await _httpClient.GetFromJsonAsync<ReadExpenseDTO>($"api/expense/{id}");
-        }
+        var result = await _httpClient.GetFromJsonAsync<IEnumerable<ReadExpenseDto>>("Expense");
 
-        public async Task CreateExpenseAsync(CreateExpenseDTO dto)
-        {
-            await _httpClient.PostAsJsonAsync("api/expense", dto);
-        }
+        Console.WriteLine($"Result: {(result == null ? "null" : string.Join(", ", result.Select(r => r.ItemName)))}");
+
+        return result ?? [];
+    }
+
+    public async Task<ReadExpenseDto> GetById(Guid id)
+    {
+        return await _httpClient.GetFromJsonAsync<ReadExpenseDto>($"Expense/{id}");
+    }
+
+    public async Task CreateAsync(CreateExpenseDto dto)
+    {
+        await _httpClient.PostAsJsonAsync("Expense", dto);
     }
 }

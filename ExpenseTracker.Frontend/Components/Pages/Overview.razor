@@ -1,7 +1,71 @@
 ﻿@page "/"
+@using ExpenseTracker.Frontend.Services
+@using ExpenseTracker.Shared.Dto.Expense
+@inject IExpenseService ExpenseService
+@rendermode InteractiveServer
 
-<PageTitle>Overview</PageTitle>
+<h3>Expenses</h3>
 
-<h1>Hello, world!</h1>
+<button class="btn btn-primary" @onclick="LoadExpenses" disabled="@_loading">
+    @(_loading ? "Loading..." : "Load Expenses")
+</button>
 
-Welcome to your new app.
+@if (!string.IsNullOrWhiteSpace(_error))
+{
+    <div class="alert alert-danger mt-3">@_error</div>
+}
+
+@if (_expenses?.Count > 0)
+{
+    <table class="table table-hover mt-3">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Item</th>
+                <th class="text-end">Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var exp in _expenses)
+            {
+                <tr>
+                    <td>@exp.Date.ToShortDateString()</td>
+                    <td>@(exp.ItemName ?? "—")</td>
+                    <td class="text-end">@exp.Cost.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (!_loading && string.IsNullOrWhiteSpace(_error))
+{
+    <p class="mt-3 text-muted">No expenses loaded yet.</p>
+}
+
+
+@code {
+    private List<ReadExpenseDto> _expenses = new();
+    private bool _loading;
+    private string? _error;
+
+    private async Task LoadExpenses()
+    {
+        
+        _error = null;
+        _loading = true;
+        try
+        {
+            var data = await ExpenseService.GetAllAsync();
+            _expenses = data.ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = ex.ToString();
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+}

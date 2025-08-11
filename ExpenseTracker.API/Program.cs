@@ -1,4 +1,4 @@
-using ExpenseTracker;
+using ExpenseTracker.API;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

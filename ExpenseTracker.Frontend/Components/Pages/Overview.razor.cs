@@ -1,7 +1,6 @@
-﻿namespace ExpenseTracker.Frontend.Components.Pages
-{
-    public partial class Overview
-    {
+﻿namespace ExpenseTracker.Frontend.Components.Pages;
 
-    }
+public partial class Overview
+{
+
 }

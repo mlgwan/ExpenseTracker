@@ -1,4 +1,4 @@
-﻿namespace ExpenseTracker.Entities
+﻿namespace ExpenseTracker.API.Entities
 {
     public class ItemEntity
     {
@@ -9,5 +9,4 @@
         public ItemCategoryEntity ItemCategory { get; set; }
 
     }
-
 }

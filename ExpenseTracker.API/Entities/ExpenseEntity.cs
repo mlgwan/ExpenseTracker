@@ -1,14 +1,12 @@
-﻿namespace ExpenseTracker.Entities
+﻿namespace ExpenseTracker.API.Entities;
+
+public class ExpenseEntity
+
 {
-    public class ExpenseEntity
+    public Guid Id { get; set; }
 
-    {
-        public Guid Id { get; set; }
-
-        public Guid? ItemId { get; set; }
-        public ItemEntity? Item { get; set; }
-        public decimal Cost { get; set; }
-        public DateTime Date { get; set; }
-    }
-
+    public Guid? ItemId { get; set; }
+    public ItemEntity? Item { get; set; }
+    public decimal Cost { get; set; }
+    public DateTime Date { get; set; }
 }
