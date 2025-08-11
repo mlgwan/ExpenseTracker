@@ -7,7 +7,7 @@ namespace ExpenseTracker
     {
         public DbSet<ExpenseEntity> Expenses { get; set; }
         public DbSet<ItemEntity> Items { get; set; }
-        public DbSet<ItemCategoryEntity> ItemsCategories { get; set; }
+        public DbSet<ItemCategoryEntity> ItemCategories { get; set; }
 
     }
 }

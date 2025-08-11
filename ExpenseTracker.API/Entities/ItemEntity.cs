@@ -2,9 +2,13 @@
 {
     public class ItemEntity
     {
-        public required Guid ItemId { get; set; }
+        public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public required ItemCategoryEntity Category { get; set; }
+
+        public Guid ItemCategoryId { get; set; }
+        public ItemCategoryEntity ItemCategory { get; set; }
 
     }
+
+    public record CreateItemDTO(string Name, Guid ItemCategoryId);
 }

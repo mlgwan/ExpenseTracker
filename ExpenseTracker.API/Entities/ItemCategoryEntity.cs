@@ -6,8 +6,10 @@
         {
             Items = new List<ItemEntity>();
         }
-        public required Guid ItemCategoryId { get; set; }
+        public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public IList<ItemEntity> Items { get; set; }
+        public ICollection<ItemEntity> Items { get; set; } = new List<ItemEntity>();
     }
+
+    public record CreateItemCategoryDTO(string Name);
 }
