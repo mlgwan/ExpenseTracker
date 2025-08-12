@@ -1,7 +1,7 @@
 ﻿using ExpenseTracker.Shared.Dto.Expense;
 using System.Net.Http;
 
-namespace ExpenseTracker.Frontend.Services;
+namespace ExpenseTracker.Frontend.Services.Interfaces;
 
 public interface IExpenseService
 {

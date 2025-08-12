@@ -1,5 +1,6 @@
 using ExpenseTracker.Frontend.Components;
 using ExpenseTracker.Frontend.Services;
+using ExpenseTracker.Frontend.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,10 +8,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+var apiBaseUrl = Environment.GetEnvironmentVariable("ApiBaseUrl")
+    ?? builder.Configuration["ApiBaseUrl"]
+    ?? throw new InvalidOperationException("ApiBaseUrl must be configured");
 
-builder.Services.AddHttpClient<IExpenseService, ExpenseService>(client =>
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
+builder.Services.AddScoped<IItemCategoryService, ItemCategoryService>();
+builder.Services.AddScoped<IItemService, ItemService>();
+
+builder.Services.AddHttpClient("ApiClient", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUri"] ?? throw new InvalidOperationException("BaseUri not configured"));
+    client.BaseAddress = new Uri(apiBaseUrl);
 });
 
 var app = builder.Build();

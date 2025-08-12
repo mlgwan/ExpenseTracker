@@ -1,4 +1,5 @@
-﻿using ExpenseTracker.Shared.Dto.Expense;
+﻿using ExpenseTracker.Frontend.Services.Interfaces;
+using ExpenseTracker.Shared.Dto.Expense;
 
 namespace ExpenseTracker.Frontend.Services;
 
@@ -6,16 +7,14 @@ public class ExpenseService : IExpenseService
 {
     private readonly HttpClient _httpClient;
 
-    public ExpenseService(HttpClient httpClient)
+    public ExpenseService(IHttpClientFactory factory)
     {
-        _httpClient = httpClient;
+        _httpClient = factory.CreateClient("ApiClient");
     }
 
     public async Task<IEnumerable<ReadExpenseDto>> GetAllAsync()
     {
-
         return await _httpClient.GetFromJsonAsync<IEnumerable<ReadExpenseDto>>("Expense");
-
     }
 
     public async Task<ReadExpenseDto> GetById(Guid id)
