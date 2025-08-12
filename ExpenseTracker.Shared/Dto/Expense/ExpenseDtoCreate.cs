@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ExpenseTracker.Shared.Dto.Expense;
 
-public record CreateExpenseDto(
+public record ExpenseDtoCreate(
     Guid? ItemId, 
     decimal Cost, 
     DateTime Date);

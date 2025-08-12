@@ -4,7 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ExpenseTracker.Shared.Dto.ItemCategory;
+namespace ExpenseTracker.Shared.Dto.Item;
 
-public record CreateItemCategoryDto(
-    string Name);
+public record ItemDtoCreate(
+    string Name, 
+    Guid ItemCategoryId);

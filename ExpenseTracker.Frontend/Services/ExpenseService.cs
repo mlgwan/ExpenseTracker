@@ -12,17 +12,17 @@ public class ExpenseService : IExpenseService
         _httpClient = factory.CreateClient("ApiClient");
     }
 
-    public async Task<IEnumerable<ReadExpenseDto>> GetAllAsync()
+    public async Task<IEnumerable<ExpenseDtoRead>> GetAllAsync()
     {
-        return await _httpClient.GetFromJsonAsync<IEnumerable<ReadExpenseDto>>("Expense");
+        return await _httpClient.GetFromJsonAsync<IEnumerable<ExpenseDtoRead>>("Expense");
     }
 
-    public async Task<ReadExpenseDto> GetById(Guid id)
+    public async Task<ExpenseDtoRead> GetById(Guid id)
     {
-        return await _httpClient.GetFromJsonAsync<ReadExpenseDto>($"Expense/{id}");
+        return await _httpClient.GetFromJsonAsync<ExpenseDtoRead>($"Expense/{id}");
     }
 
-    public async Task CreateAsync(CreateExpenseDto dto)
+    public async Task CreateAsync(ExpenseDtoCreate dto)
     {
         await _httpClient.PostAsJsonAsync("Expense", dto);
     }

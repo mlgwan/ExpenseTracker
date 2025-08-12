@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ExpenseTracker.Shared.Dto.Expense;
 
-public record ReadExpenseDto(
+public record ExpenseDtoRead(
     Guid Id,
     Guid? ItemId,
     decimal Cost,

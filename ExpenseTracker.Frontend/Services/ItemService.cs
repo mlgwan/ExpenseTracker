@@ -11,22 +11,22 @@ namespace ExpenseTracker.Frontend.Services
         {
             _httpClient = factory.CreateClient("ApiClient");
         }
-        public async Task<IEnumerable<ReadItemDto>> GetAllAsync()
+        public async Task<IEnumerable<ItemDtoRead>> GetAllAsync()
         {
-            return await _httpClient.GetFromJsonAsync<IEnumerable<ReadItemDto>>("Item");
+            return await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>("Item");
         }
 
-        public async Task<ReadItemDto> GetById(Guid id)
+        public async Task<ItemDtoRead> GetById(Guid id)
         {
-            return await _httpClient.GetFromJsonAsync<ReadItemDto>($"Item/{id}");
+            return await _httpClient.GetFromJsonAsync<ItemDtoRead>($"Item/{id}");
         }
 
-        public async Task<IEnumerable<ReadItemDto>> GetByCategoryIdAsync(Guid categoryId)
+        public async Task<IEnumerable<ItemDtoRead>> GetByCategoryIdAsync(Guid categoryId)
         {
-            return await _httpClient.GetFromJsonAsync<IEnumerable<ReadItemDto>>($"Item/categoryId:{categoryId}");
+            return await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>($"Item/categoryId:{categoryId}");
         }
 
-        public async Task CreateAsync(CreateItemDto dto)
+        public async Task CreateAsync(ItemDtoCreate dto)
         {
             await _httpClient.PostAsJsonAsync("Item", dto);
         }

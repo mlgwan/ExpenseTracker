@@ -5,8 +5,8 @@ namespace ExpenseTracker.Frontend.Services.Interfaces;
 
 public interface IExpenseService
 {
-    Task<IEnumerable<ReadExpenseDto>> GetAllAsync();
-    Task<ReadExpenseDto> GetById(Guid id);
+    Task<IEnumerable<ExpenseDtoRead>> GetAllAsync();
+    Task<ExpenseDtoRead> GetById(Guid id);
 
-    Task CreateAsync(CreateExpenseDto dto);
+    Task CreateAsync(ExpenseDtoCreate dto);
 }

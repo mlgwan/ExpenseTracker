@@ -4,9 +4,9 @@ namespace ExpenseTracker.Frontend.Services.Interfaces
 {
     public interface IItemService
     {
-        Task<IEnumerable<ReadItemDto>> GetAllAsync();
-        Task<ReadItemDto> GetById(Guid id);
-        Task<IEnumerable<ReadItemDto>> GetByCategoryIdAsync(Guid categoryId);
-        Task CreateAsync(CreateItemDto dto);
+        Task<IEnumerable<ItemDtoRead>> GetAllAsync();
+        Task<ItemDtoRead> GetById(Guid id);
+        Task<IEnumerable<ItemDtoRead>> GetByCategoryIdAsync(Guid categoryId);
+        Task CreateAsync(ItemDtoCreate dto);
     }
 }

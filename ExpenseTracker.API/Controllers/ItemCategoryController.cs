@@ -21,7 +21,7 @@ public class ItemCategoryController : ControllerBase
     }
     #region CREATE
     [HttpPost]
-    public async Task<IActionResult> Create(CreateItemCategoryDto dto, CancellationToken ct)
+    public async Task<IActionResult> Create(ItemCategoryDtoCreate dto, CancellationToken ct)
     {
         var itemCategory = new ItemCategoryEntity
         {
@@ -39,11 +39,11 @@ public class ItemCategoryController : ControllerBase
     #region READ
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ReadItemCategoryDto>>> GetAll(CancellationToken ct)
+    public async Task<ActionResult<IEnumerable<ItemCategoryDtoRead>>> GetAll(CancellationToken ct)
     {
         var data = await _dbContext.ItemCategories
             .AsNoTracking()
-            .Select(ic => new ReadItemCategoryDto(
+            .Select(ic => new ItemCategoryDtoRead(
                 ic.Id,
                 ic.Name))
             .ToListAsync(ct);
@@ -52,12 +52,12 @@ public class ItemCategoryController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ReadItemCategoryDto>> GetById(Guid id, CancellationToken ct)
+    public async Task<ActionResult<ItemCategoryDtoRead>> GetById(Guid id, CancellationToken ct)
     {
         var expense = await _dbContext.ItemCategories
             .AsNoTracking()
             .Where(ic => ic.Id == id)
-            .Select(ic => new ReadItemCategoryDto(
+            .Select(ic => new ItemCategoryDtoRead(
                 ic.Id,
                 ic.Name))
             .FirstOrDefaultAsync(ct);

@@ -20,7 +20,7 @@ public class ExpenseController : ControllerBase
     }
     #region CREATE
     [HttpPost]
-    public async Task<IActionResult> Create(CreateExpenseDto dto, CancellationToken ct)
+    public async Task<IActionResult> Create(ExpenseDtoCreate dto, CancellationToken ct)
     {
         if (dto.ItemId != null) {
             var itemExists = await _dbContext.Items
@@ -52,11 +52,11 @@ public class ExpenseController : ControllerBase
     #region READ
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ReadExpenseDto>>> GetAll(CancellationToken ct)
+    public async Task<ActionResult<IEnumerable<ExpenseDtoRead>>> GetAll(CancellationToken ct)
     {
         var data = await _dbContext.Expenses
             .AsNoTracking()
-            .Select(e => new ReadExpenseDto(
+            .Select(e => new ExpenseDtoRead(
                 e.Id,
                 e.ItemId,
                 e.Cost,
@@ -68,12 +68,12 @@ public class ExpenseController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-public async Task<ActionResult<ReadExpenseDto>> GetById(Guid id, CancellationToken ct)
+public async Task<ActionResult<ExpenseDtoRead>> GetById(Guid id, CancellationToken ct)
 {
     var expense = await _dbContext.Expenses
         .AsNoTracking()
         .Where(e => e.Id == id)
-        .Select(e => new ReadExpenseDto(
+        .Select(e => new ExpenseDtoRead(
             e.Id,
             e.ItemId,
             e.Cost,

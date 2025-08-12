@@ -22,7 +22,7 @@ public class ItemController : ControllerBase
     #region CREATE
     [HttpPost]
     [HttpPost]
-    public async Task<IActionResult> Create(CreateItemDto dto, CancellationToken ct)
+    public async Task<IActionResult> Create(ItemDtoCreate dto, CancellationToken ct)
     {
         var itemCategoryExists = await _dbContext.ItemCategories
             .AnyAsync(c => c.Id == dto.ItemCategoryId, ct);
@@ -46,11 +46,11 @@ public class ItemController : ControllerBase
 
     #region READ
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ReadItemDto>>> GetAll(CancellationToken ct)
+    public async Task<ActionResult<IEnumerable<ItemDtoRead>>> GetAll(CancellationToken ct)
     {
         var data = await _dbContext.Items
             .AsNoTracking()
-            .Select(i => new ReadItemDto(
+            .Select(i => new ItemDtoRead(
                 i.Id,
                 i.Name,
                 i.ItemCategoryId,
@@ -61,12 +61,12 @@ public class ItemController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ReadItemDto>> GetById(Guid id, CancellationToken ct)
+    public async Task<ActionResult<ItemDtoRead>> GetById(Guid id, CancellationToken ct)
     {
         var item = await _dbContext.Items
             .AsNoTracking()
             .Where(i => i.Id == id)
-            .Select(i => new ReadItemDto(
+            .Select(i => new ItemDtoRead(
                 i.Id,
                 i.Name,
                 i.ItemCategoryId,
@@ -82,7 +82,7 @@ public class ItemController : ControllerBase
     }
 
     [HttpGet("categoryId:{categoryId:guid}")]
-    public async Task<ActionResult<IEnumerable<ReadItemDto>>> GetByCategoryId(Guid categoryId, CancellationToken ct)
+    public async Task<ActionResult<IEnumerable<ItemDtoRead>>> GetByCategoryId(Guid categoryId, CancellationToken ct)
     {
         var data = await _dbContext.Items
             .AsNoTracking()

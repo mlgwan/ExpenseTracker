@@ -6,9 +6,9 @@ namespace ExpenseTracker.Frontend.Components.Pages;
 
 public partial class Overview
 {
-    private List<ReadExpenseDto> _expenses = new();
-    private List<ReadItemDto> _items = new();
-    private List<ReadItemCategoryDto> _itemCategories= new();
+    private List<ExpenseDtoRead> _expenses = new();
+    private List<ItemDtoRead> _items = new();
+    private List<ItemCategoryDtoRead> _itemCategories= new();
     private Dictionary<Guid, int>? _itemCountByCategoryMap = new();
     private bool _loading;
     private string? _error;
@@ -26,7 +26,7 @@ public partial class Overview
             _items = itemData.ToList();
             _itemCategories = itemCategoryData.ToList();
 
-            foreach (ReadItemCategoryDto ic in itemCategoryData)
+            foreach (ItemCategoryDtoRead ic in itemCategoryData)
             {
                 var itemsByCategory = await ItemService.GetByCategoryIdAsync(ic.Id);
                 _itemCountByCategoryMap.Add(ic.Id, itemsByCategory.Count());

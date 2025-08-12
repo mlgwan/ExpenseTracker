@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ExpenseTracker.Shared.Dto.ItemCategory
 {
-    public record ReadItemCategoryDto(
+    public record ItemCategoryDtoUpdate(
         Guid Id,
        string Name);
 
