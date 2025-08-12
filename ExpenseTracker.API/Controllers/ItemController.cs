@@ -95,6 +95,47 @@ public class ItemController : ControllerBase
     #endregion
 
     #region UPDATE
+    [HttpPut]
+    public async Task<ActionResult<ItemDtoUpdate>> Update(ItemDtoUpdate dto, CancellationToken ct)
+    {
+        if (dto.Id.Equals(Guid.Empty))
+        {
+            return BadRequest("ID required.");
+        }
+        else
+        {
+            var itemExists = await _dbContext.Items
+                .AnyAsync(e => e.Id == dto.Id, ct);
+
+            if (!itemExists)
+            {
+                return NotFound($"Item with Id: {dto.Id} not found.");
+            }
+        }
+
+        if (!dto.ItemCategoryId.Equals(Guid.Empty))
+        {
+            var itemCategoryExists = await _dbContext.ItemCategories
+            .AnyAsync(c => c.Id == dto.ItemCategoryId, ct);
+
+            if (!itemCategoryExists)
+            {
+                return NotFound($"Item Category with Id: {dto.ItemCategoryId} not found.");
+            }
+        }
+
+        var Item = new ItemEntity
+        {
+            Id = dto.Id,
+            Name = dto.Name,
+            ItemCategoryId = dto.ItemCategoryId,
+        };
+
+        _dbContext.Items.Update(Item);
+        await _dbContext.SaveChangesAsync(ct);
+
+        return CreatedAtAction(nameof(GetById), new { id = Item.Id }, Item);
+    }
     #endregion
 
     #region DELETE
