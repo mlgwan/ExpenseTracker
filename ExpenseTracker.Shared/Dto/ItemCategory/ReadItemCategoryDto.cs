@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 namespace ExpenseTracker.Shared.Dto.ItemCategory
 {
     public record ReadItemCategoryDto(
+        Guid Id,
        string Name);
 
 }

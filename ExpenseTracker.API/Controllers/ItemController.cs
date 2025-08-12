@@ -1,4 +1,5 @@
 using ExpenseTracker.API.Entities;
+using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Dto.Item;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -44,21 +45,42 @@ public class ItemController : ControllerBase
     #endregion
 
     #region READ
-
-    [HttpGet(Name = "GetItems")]
-    public async Task<IActionResult> GetAll()
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<ReadItemDto>>> GetAll(CancellationToken ct)
     {
-        var items = await _dbContext.Items.ToListAsync();
+        var data = await _dbContext.Items
+            .AsNoTracking()
+            .Select(i => new ReadItemDto(
+                i.Id,
+                i.Name,
+                i.ItemCategoryId,
+                i.ItemCategory != null ? i.ItemCategory.Name : null))
+            .ToListAsync(ct);
 
-        return Ok(items);
+        return Ok(data);
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ItemEntity>> GetById(Guid id, CancellationToken ct)
+    public async Task<ActionResult<ReadItemDto>> GetById(Guid id, CancellationToken ct)
     {
-        var item = await _dbContext.Items.FindAsync([id], ct);
-        return item is null ? NotFound() : Ok(item);
+        var expense = await _dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.Id == id)
+            .Select(i => new ReadItemDto(
+                i.Id,
+                i.Name,
+                i.ItemCategoryId,
+                i.ItemCategory != null ? i.ItemCategory.Name : null))
+                    .FirstOrDefaultAsync(ct);
+
+        if (expense is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(expense);
     }
+
 
     #endregion
 
