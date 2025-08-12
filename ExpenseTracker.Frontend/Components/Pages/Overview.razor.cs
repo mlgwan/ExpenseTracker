@@ -9,6 +9,7 @@ public partial class Overview
     private List<ReadExpenseDto> _expenses = new();
     private List<ReadItemDto> _items = new();
     private List<ReadItemCategoryDto> _itemCategories= new();
+    private Dictionary<Guid, int>? _itemCountByCategoryMap = new();
     private bool _loading;
     private string? _error;
 
@@ -24,6 +25,12 @@ public partial class Overview
             _expenses = expenseData.ToList();
             _items = itemData.ToList();
             _itemCategories = itemCategoryData.ToList();
+
+            foreach (ReadItemCategoryDto ic in itemCategoryData)
+            {
+                var itemsByCategory = await ItemService.GetByCategoryIdAsync(ic.Id);
+                _itemCountByCategoryMap.Add(ic.Id, itemsByCategory.Count());
+            }
             
         }
         catch (Exception ex)

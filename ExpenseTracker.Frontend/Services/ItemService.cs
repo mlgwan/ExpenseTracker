@@ -21,6 +21,11 @@ namespace ExpenseTracker.Frontend.Services
             return await _httpClient.GetFromJsonAsync<ReadItemDto>($"Item/{id}");
         }
 
+        public async Task<IEnumerable<ReadItemDto>> GetByCategoryIdAsync(Guid categoryId)
+        {
+            return await _httpClient.GetFromJsonAsync<IEnumerable<ReadItemDto>>($"Item/categoryId:{categoryId}");
+        }
+
         public async Task CreateAsync(CreateItemDto dto)
         {
             await _httpClient.PostAsJsonAsync("Item", dto);

@@ -63,7 +63,7 @@ public class ItemController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ReadItemDto>> GetById(Guid id, CancellationToken ct)
     {
-        var expense = await _dbContext.Items
+        var item = await _dbContext.Items
             .AsNoTracking()
             .Where(i => i.Id == id)
             .Select(i => new ReadItemDto(
@@ -73,12 +73,22 @@ public class ItemController : ControllerBase
                 i.ItemCategory != null ? i.ItemCategory.Name : null))
                     .FirstOrDefaultAsync(ct);
 
-        if (expense is null)
+        if (item is null)
         {
             return NotFound();
         }
 
-        return Ok(expense);
+        return Ok(item);
+    }
+
+    [HttpGet("categoryId:{categoryId:guid}")]
+    public async Task<ActionResult<IEnumerable<ReadItemDto>>> GetByCategoryId(Guid categoryId, CancellationToken ct)
+    {
+        var data = await _dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.ItemCategoryId == categoryId)
+            .ToListAsync(ct);
+        return Ok(data);
     }
 
 

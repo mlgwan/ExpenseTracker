@@ -76,6 +76,7 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
         <thead>
             <tr>
                 <th>Name</th>
+                <th>Count</th>
             </tr>
         </thead>
         <tbody>
@@ -83,6 +84,7 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
             {
                 <tr>
                     <td>@ic.Name</td>
+                    <td>@_itemCountByCategoryMap.GetValueOrDefault(ic.Id)</td>
                 </tr>
             }
         </tbody>
