@@ -28,9 +28,8 @@ public class ExpenseController : ControllerBase
 
             if (!itemExists)
             {
-                return NotFound("ItemCategory not found.");
+                return NotFound($"Item with Id: {dto.ItemId} not found.");
             }
-                
         }
         
 
@@ -92,6 +91,48 @@ public async Task<ActionResult<ExpenseDtoRead>> GetById(Guid id, CancellationTok
     #endregion
 
     #region UPDATE
+    [HttpPut]
+    public async Task<ActionResult<ExpenseDtoUpdate>> Update(ExpenseDtoUpdate dto, CancellationToken ct)
+    {
+        if (dto.Id.Equals(Guid.Empty))
+        {
+            return BadRequest("ID required.");
+        }
+        else 
+        {
+            var expenseExists = await _dbContext.Expenses
+                .AnyAsync(e => e.Id == dto.Id, ct);
+
+            if (!expenseExists)
+            {
+                return NotFound($"Expense with Id: {dto.Id} not found.");
+            }
+        }
+
+        if (dto.ItemId != null)
+        {
+            var itemExists = await _dbContext.Items
+            .AnyAsync(c => c.Id == dto.ItemId, ct);
+
+            if (!itemExists)
+            {
+                return NotFound($"Item with Id: {dto.ItemId} not found.");
+            }
+        }
+
+        var Expense = new ExpenseEntity
+        {
+            Id = dto.Id,
+            ItemId = dto.ItemId,
+            Cost = dto.Cost,
+            Date = dto.Date,
+        };
+
+        _dbContext.Expenses.Update(Expense);
+        await _dbContext.SaveChangesAsync(ct);
+
+        return CreatedAtAction(nameof(GetById), new { id = Expense.Id }, Expense);
+    }
     #endregion
 
     #region DELETE
