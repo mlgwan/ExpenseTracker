@@ -1,5 +1,4 @@
 ﻿using ExpenseTracker.Frontend.Services.Interfaces;
-using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Dto.ItemCategory;
 
 namespace ExpenseTracker.Frontend.Services

@@ -1,8 +1,6 @@
 ﻿using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
-using ExpenseTracker.Shared.Utils;
-using System.Xml.Linq;
 
 namespace ExpenseTracker.Frontend.Components.Pages;
 
