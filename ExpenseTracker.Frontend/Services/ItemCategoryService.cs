@@ -25,5 +25,16 @@ namespace ExpenseTracker.Frontend.Services
         {
             await _httpClient.PostAsJsonAsync("ItemCategory", dto);
         }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var resp = await _httpClient.DeleteAsync($"ItemCategory/{id}");
+
+            if (!resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadAsStringAsync();
+                throw new HttpRequestException($"Delete Item Category with id: {id} failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+            }
+        }
     }
 }

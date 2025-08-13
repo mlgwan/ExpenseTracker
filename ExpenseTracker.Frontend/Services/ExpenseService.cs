@@ -34,4 +34,15 @@ public class ExpenseService : IExpenseService
         }
 
     }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var resp = await _httpClient.DeleteAsync($"Expense/{id}");
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            var body = await resp.Content.ReadAsStringAsync();
+            throw new HttpRequestException($"Delete expense with id: {id} failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+        }
+    }
 }

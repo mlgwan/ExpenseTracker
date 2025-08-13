@@ -8,4 +8,6 @@ public interface IExpenseService
     Task<ExpenseDtoRead> GetById(Guid id);
 
     Task CreateAsync(ExpenseDtoCreate dto);
+
+    Task DeleteAsync(Guid id);
 }
