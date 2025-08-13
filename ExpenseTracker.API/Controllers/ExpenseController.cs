@@ -1,5 +1,6 @@
 using ExpenseTracker.API.Entities;
 using ExpenseTracker.Shared.Dto.Expense;
+using ExpenseTracker.Shared.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,31 +21,40 @@ public class ExpenseController : ControllerBase
     }
     #region CREATE
     [HttpPost]
-    public async Task<IActionResult> Create(ExpenseDtoCreate dto, CancellationToken ct)
+    public async Task<IActionResult> Create([FromBody] ExpenseDtoCreate dto, CancellationToken ct)
     {
-        if (dto.ItemId != null) {
-            var itemExists = await _dbContext.Items
-            .AnyAsync(c => c.Id == dto.ItemId, ct);
-
-            if (!itemExists)
-            {
-                return NotFound($"Item with Id: {dto.ItemId} not found.");
-            }
-        }
-        
-
-        var Expense = new ExpenseEntity
+        try
         {
-            Id = Guid.NewGuid(),
-            ItemId = dto.ItemId,
-            Cost = dto.Cost,
-            Date = dto.Date,
-        };
+            if (dto.ItemId != null)
+            {
+                var itemExists = await _dbContext.Items
+                .AnyAsync(c => c.Id == dto.ItemId, ct);
 
-        _dbContext.Expenses.Add(Expense);
-        await _dbContext.SaveChangesAsync(ct);
+                if (!itemExists)
+                {
+                    return NotFound($"Item with Id: {dto.ItemId} not found.");
+                }
+            }
 
-        return CreatedAtAction(nameof(GetById), new { id = Expense.Id }, Expense);
+
+            var entity = new ExpenseEntity
+            {
+                Id = Guid.NewGuid(),
+                ItemId = dto.ItemId,       // ensure this column is nullable in the DB
+                Cost = dto.Cost,
+                Date = dto.Date.ToUtcSafe()
+            };
+
+            _dbContext.Expenses.Add(entity);
+            await _dbContext.SaveChangesAsync(ct);
+
+            return CreatedAtAction(nameof(GetById), new { id = entity.Id }, entity);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to create expense. Payload: {@Dto}", dto);
+            return Problem("Failed to create expense.", statusCode: 500);
+        }
     }
     #endregion
 

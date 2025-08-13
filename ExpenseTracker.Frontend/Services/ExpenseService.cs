@@ -24,6 +24,14 @@ public class ExpenseService : IExpenseService
 
     public async Task CreateAsync(ExpenseDtoCreate dto)
     {
-        await _httpClient.PostAsJsonAsync("Expense", dto);
+        var resp = await _httpClient.PostAsJsonAsync("Expense", dto);
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            var body = await resp.Content.ReadAsStringAsync();
+            throw new HttpRequestException(
+                $"Create expense failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+        }
+
     }
 }
