@@ -23,9 +23,26 @@ namespace ExpenseTracker.Frontend.Services
 
         public async Task CreateAsync(ItemCategoryDtoCreate dto)
         {
-            await _httpClient.PostAsJsonAsync("ItemCategory", dto);
-        }
+            var resp = await _httpClient.PostAsJsonAsync("ItemCategory", dto);
 
+            if (!resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadAsStringAsync();
+                throw new HttpRequestException(
+                    $"Create ItemCategory failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+            }
+        }
+        public async Task UpdateAsync(ItemCategoryDtoUpdate dto)
+        {
+            var resp = await _httpClient.PutAsJsonAsync("ItemCategory", dto);
+
+            if (!resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadAsStringAsync();
+                throw new HttpRequestException(
+                    $"Update ItemCategory failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+            }
+        }
         public async Task DeleteAsync(Guid id)
         {
             var resp = await _httpClient.DeleteAsync($"ItemCategory/{id}");
@@ -36,5 +53,7 @@ namespace ExpenseTracker.Frontend.Services
                 throw new HttpRequestException($"Delete Item Category with id: {id} failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
             }
         }
+
+
     }
 }

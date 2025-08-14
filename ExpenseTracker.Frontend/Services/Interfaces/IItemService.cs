@@ -8,6 +8,7 @@ namespace ExpenseTracker.Frontend.Services.Interfaces
         Task<ItemDtoRead> GetById(Guid id);
         Task<IEnumerable<ItemDtoRead>> GetByCategoryIdAsync(Guid categoryId);
         Task CreateAsync(ItemDtoCreate dto);
+        Task UpdateAsync(ItemDtoUpdate dto);
 
         Task DeleteAsync(Guid id);
     }
