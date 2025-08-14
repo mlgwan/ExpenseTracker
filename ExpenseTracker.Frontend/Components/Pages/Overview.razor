@@ -20,6 +20,11 @@
 @if (_expenses?.Count > 0)
 {
     <h5>Expenses</h5>
+    <button class="btn btn-outline-success"
+            title="Create new Expense"
+            @onclick="OpenCreateExpense">
+        <i class="bi bi-plus-lg"></i>
+    </button>
     <table class="table table-hover mt-3">
         <thead>
             <tr>
@@ -52,9 +57,7 @@
             }
         </tbody>
     </table>
-    <button onclick="@OpenCreate">
-        Create Expense
-    </button>
+
 }
 else if (!_loading && string.IsNullOrWhiteSpace(_error))
 {
@@ -64,6 +67,11 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
 @if (_items?.Count > 0)
 {
     <h5>Items</h5>
+    <button class="btn btn-outline-success"
+            title="Create new Item"
+            @onclick="OpenCreateItem">
+        <i class="bi bi-plus-lg"></i>
+    </button>
     <table class="table table-hover mt-3">
         <thead>
             <tr>
@@ -103,6 +111,11 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
 @if (_itemCategories?.Count > 0)
 {
     <h5>Item Categories</h5>
+    <button class="btn btn-outline-success"
+            title="Create new Item Category"
+            @onclick="OpenCreateItemCategory">
+        <i class="bi bi-plus-lg"></i>
+    </button>
     <table class="table table-hover mt-3">
         <thead>
             <tr>
@@ -120,12 +133,12 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
                     <td class="text-center">
                         <button class="btn btn-sm btn-outline-primary me-1"
                                 title="Edit"
-                                @onclick="() => OpenEditCategory(ic.Id)">
+                                @onclick="() => OpenEditItemCategory(ic.Id)">
                             <i class="bi bi-pencil"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-danger"
                                 title="Delete"
-                                @onclick="() => OpenDeleteCategory(ic.Id)">
+                                @onclick="() => OpenDeleteItemCategory(ic.Id)">
                             <i class="bi bi-trash"></i>
                         </button>
                     </td>
@@ -141,11 +154,25 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
 
 
 <CreateExpenseModal 
-    Visible="@_showCreate"
-    Items="@_modalItems"
+    Visible="@_showCreateExpense"
+    Items="@_createModalExpenses"
     Saving="@_saving"
-    OnSave="HandleCreateAsync"
-    OnCancel="CloseCreate" />
+    OnSave="HandleCreateExpenseAsync"
+    OnCancel="CloseCreateExpense" />
+
+<CreateItemModal
+    Visible="@_showCreateItem"    
+    ItemCategories="@_createModalItems"
+    Saving="@_saving"
+    OnSave="HandleCreateItemAsync"
+    OnCancel="CloseCreateItem" />
+
+<CreateItemCategoryModal
+    Visible="@_showCreateItemCategory"
+    Saving="@_saving"
+    OnSave="HandleCreateItemCategoryAsync"
+    oncancel="CloseCreateItemCategory"
+    />
 
 <ConfirmDeleteModal
     Visible="@_showDeleteModal"

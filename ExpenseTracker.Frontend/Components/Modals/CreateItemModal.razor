@@ -1,0 +1,57 @@
+﻿@namespace ExpenseTracker.Frontend.Components
+@rendermode InteractiveServer
+@using ExpenseTracker.Shared.Dto.Expense
+@using ExpenseTracker.Shared.Dto.Item
+@using ExpenseTracker.Shared.Utils
+
+@if (Visible)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="createItemTitle">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 id="createItemTitle" class="modal-title">Create item</h5>
+                    <button type="button" class="btn-close" aria-label="Close" @onclick="OnCancelClick"></button>
+                </div>
+
+                <EditForm Model="_vm" OnValidSubmit="HandleSubmitAsync">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="modal-body">
+                        <!-- Item Category selector -->
+                        <div class="mb-3">
+                            <label class="form-label">Item Category</label>
+                            <InputSelect class="form-select" @bind-Value="_vm.ItemCategoryIdString">
+                                @if (ItemCategories is not null)
+                                {
+                                    @foreach (var ic in ItemCategories)
+                                    {
+                                        <option value="@ic.Id.ToString()">@ic.Name</option>
+                                    }
+                                }
+                            </InputSelect>
+                        </div>
+
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <InputText class="form-control" @bind-Value="_vm.Name" />
+                            <ValidationMessage For="@(() => _vm.Name)" />
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" @onclick="OnCancelClick" disabled="@Saving">Cancel</button>
+                        <button type="submit" class="btn btn-primary" disabled="@Saving">
+                            @(Saving ? "Saving..." : "Save")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
