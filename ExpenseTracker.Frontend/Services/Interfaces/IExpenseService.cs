@@ -9,5 +9,7 @@ public interface IExpenseService
 
     Task CreateAsync(ExpenseDtoCreate dto);
 
+    Task UpdateAsync(ExpenseDtoUpdate dto);
+
     Task DeleteAsync(Guid id);
 }

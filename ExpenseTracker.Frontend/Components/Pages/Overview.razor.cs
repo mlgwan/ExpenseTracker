@@ -6,7 +6,8 @@ namespace ExpenseTracker.Frontend.Components.Pages;
 
 public partial class Overview
 {
-    private bool _showCreateExpense;
+    private bool _showCreateExpenseModal;
+    private bool _showUpdateExpenseModal;
     private bool _showCreateItem;
     private bool _showCreateItemCategory;
     private bool _saving;
@@ -14,10 +15,13 @@ public partial class Overview
     private List<ExpenseDtoRead> _expenses = new();
     private List<ItemDtoRead> _items = new();
     private List<ItemCategoryDtoRead> _itemCategories= new();
+
     private Dictionary<Guid, int>? _itemCountByCategoryMap = new();
-    private List<CreateExpenseModal.ItemListDto> _createModalExpenses = new();
-    private List<CreateItemModal.ItemCategoryListDto> _createModalItems = new();
-    
+    private List<ItemListDto> _createModalItems = new();
+    private List<CreateItemModal.ItemCategoryListDto> _createModalItemCategories = new();
+
+    private ExpenseFormData _expenseInitialForUpdate;
+
 
     private bool _loading;
     private string? _error;
@@ -28,6 +32,8 @@ public partial class Overview
     private string? _deleteMessage;
 
     private Func<Guid, Task>? _currentDeleteAction;
+
+    private Guid _selectedExpenseId = Guid.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -63,26 +69,41 @@ public partial class Overview
         }
     }
 
-    protected void OpenCreateExpense() => _showCreateExpense = true;
+    protected void OpenCreateExpense() => _showCreateExpenseModal = true;
     protected void OpenCreateItem() => _showCreateItem= true;
     protected void OpenCreateItemCategory() => _showCreateItemCategory= true;
-    protected void CloseCreateExpense() => _showCreateExpense = false;
+    protected void CloseCreateExpense() {
+        _expenseInitialForUpdate = new ExpenseFormData(null, 0, DateTime.Today);
+        _showCreateExpenseModal = false; 
+    }
+
+    protected void CloseUpdateExpense()
+    {
+        _expenseInitialForUpdate = new ExpenseFormData(null, 0, DateTime.Today);
+        _showUpdateExpenseModal = false;
+    }
     protected void CloseCreateItem() => _showCreateItem= false;
     protected void CloseCreateItemCategory() => _showCreateItemCategory = false;
 
-    private async Task HandleCreateExpenseAsync(ExpenseDtoCreate dto)
+    private async Task HandleCreateExpenseAsync(ExpenseFormData data)
     {
         _saving = true;
         try
         {
+            var dto = new ExpenseDtoCreate(
+                data.ItemId,
+                data.Cost,
+                data.DateUtc // already UTC
+            );
+
+
             await ExpenseService.CreateAsync(dto);
             _expenses = (await ExpenseService.GetAllAsync()).ToList();
-            _showCreateExpense = false;
+            CloseCreateExpense();
         }
-        finally
-        {
-            await InvokeAsync(StateHasChanged);
+        finally {
             _saving = false;
+            await InvokeAsync(StateHasChanged);
         }
     }
     private async Task HandleCreateItemAsync(ItemDtoCreate dto)
@@ -118,13 +139,31 @@ public partial class Overview
         }
     }
 
-    private void OpenEditExpense(Guid id)
+    private void OpenEditExpense(ExpenseDtoRead exp)
     {
-        // TODO: Open an EditExpenseModal and pass the ID
+        _selectedExpenseId = exp.Id;
+        _expenseInitialForUpdate = new(exp.ItemId, exp.Cost, exp.Date.ToLocalTime());
+        _showUpdateExpenseModal = true;
     }
     private void OpenEditItem(Guid id) { /* ... */ }
     private void OpenEditItemCategory(Guid id) { /* ... */ }
 
+    private async Task HandleUpdateExpenseAsync(ExpenseFormData data)
+    {
+        if (_selectedExpenseId == Guid.Empty) return;
+
+        _saving = true; 
+        try
+        {
+            var dto = new ExpenseDtoUpdate(_selectedExpenseId, data.ItemId, data.Cost, data.DateUtc);
+            await ExpenseService.UpdateAsync(dto);
+            _showUpdateExpenseModal = false; await InvokeAsync(StateHasChanged);
+            _expenses = (await ExpenseService.GetAllAsync()).ToList();
+        }
+        finally { 
+            _saving = false; await InvokeAsync(StateHasChanged);
+        }
+    }
     private void OpenDeleteExpense(Guid id)
     {
         _deleteTargetId = id;
@@ -198,7 +237,7 @@ public partial class Overview
     {
         // Map your real item dto to the lightweight dropdown dto if needed
         var itemData = await ItemService.GetAllAsync();
-        _createModalExpenses = itemData.Select(i => new CreateExpenseModal.ItemListDto
+        _createModalItems = itemData.Select(i => new ItemListDto
         {
             Id = i.Id,
             Name = i.Name
@@ -206,7 +245,7 @@ public partial class Overview
         .ToList();
 
         var itemCategoryData = await ItemCategoryService.GetAllAsync();
-        _createModalItems = itemCategoryData.Select(ic => new CreateItemModal.ItemCategoryListDto
+        _createModalItemCategories = itemCategoryData.Select(ic => new CreateItemModal.ItemCategoryListDto
         {
             Id = ic.Id,
             Name = ic.Name,

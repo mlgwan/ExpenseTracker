@@ -34,6 +34,17 @@ public class ExpenseService : IExpenseService
         }
 
     }
+    public async Task UpdateAsync(ExpenseDtoUpdate dto)
+    {
+        var resp = await _httpClient.PutAsJsonAsync("Expense", dto);
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            var body = await resp.Content.ReadAsStringAsync();
+            throw new HttpRequestException(
+                $"Create expense failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+        }
+    }
 
     public async Task DeleteAsync(Guid id)
     {
@@ -45,4 +56,5 @@ public class ExpenseService : IExpenseService
             throw new HttpRequestException($"Delete expense with id: {id} failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
         }
     }
+
 }

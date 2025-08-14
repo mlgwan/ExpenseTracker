@@ -1,6 +1,7 @@
 ﻿@page "/"
 @using ExpenseTracker.Frontend.Components
 @using ExpenseTracker.Frontend.Components.Common
+@using ExpenseTracker.Frontend.Enums
 @using ExpenseTracker.Frontend.Services
 @using ExpenseTracker.Frontend.Services.Interfaces
 @using ExpenseTracker.Shared.Dto.Expense
@@ -44,7 +45,7 @@
                     <td class="text-center">
                         <button class="btn btn-sm btn-outline-primary me-1"
                                 title="Edit"
-                                @onclick="() => OpenEditExpense(exp.Id)">
+                                @onclick="() => OpenEditExpense(exp)">
                             <i class="bi bi-pencil"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-danger"
@@ -153,16 +154,27 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
 }
 
 
-<CreateExpenseModal 
-    Visible="@_showCreateExpense"
-    Items="@_createModalExpenses"
-    Saving="@_saving"
-    OnSave="HandleCreateExpenseAsync"
-    OnCancel="CloseCreateExpense" />
+<ExpenseModal Visible="@_showCreateExpenseModal"
+              Saving="@_saving"
+              Title="Create expense"
+              SubmitLabel="Save"
+              Items="@_createModalItems"
+              OnCancel="@CloseCreateExpense"
+              OnSubmit="@HandleCreateExpenseAsync" />
+
+
+<ExpenseModal Visible="@_showUpdateExpenseModal"
+              Saving="@_saving"
+              Title="Update expense"
+              SubmitLabel="Update"
+              Items="@_createModalItems"
+              InitialValues="@_expenseInitialForUpdate"
+              OnCancel="CloseUpdateExpense"
+              OnSubmit="HandleUpdateExpenseAsync" />
 
 <CreateItemModal
-    Visible="@_showCreateItem"    
-    ItemCategories="@_createModalItems"
+    Visible="@_showCreateItem"
+    ItemCategories="@_createModalItemCategories"
     Saving="@_saving"
     OnSave="HandleCreateItemAsync"
     OnCancel="CloseCreateItem" />
