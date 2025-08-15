@@ -10,4 +10,8 @@
     <ProjectReference Include="..\ExpenseTracker.Shared\ExpenseTracker.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Enums\" />
+  </ItemGroup>
+
 </Project>

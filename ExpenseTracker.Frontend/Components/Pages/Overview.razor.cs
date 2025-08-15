@@ -8,7 +8,8 @@ public partial class Overview
 {
     private bool _showCreateExpenseModal;
     private bool _showUpdateExpenseModal;
-    private bool _showCreateItem;
+    private bool _showCreateItemModal;
+    private bool _showUpdateItemModal;
     private bool _showCreateItemCategory;
     private bool _saving;
 
@@ -18,9 +19,11 @@ public partial class Overview
 
     private Dictionary<Guid, int>? _itemCountByCategoryMap = new();
     private List<ItemListDto> _createModalItems = new();
-    private List<CreateItemModal.ItemCategoryListDto> _createModalItemCategories = new();
+    private List<ItemCategoryListDto> _createModalItemCategories = new();
 
-    private ExpenseFormData _expenseInitialForUpdate;
+    private ExpenseFormData _expenseInitialForUpdate; 
+    private ItemFormData _itemInitialForUpdate;
+
 
 
     private bool _loading;
@@ -34,6 +37,7 @@ public partial class Overview
     private Func<Guid, Task>? _currentDeleteAction;
 
     private Guid _selectedExpenseId = Guid.Empty;
+    private Guid _selectedItemId = Guid.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -70,20 +74,108 @@ public partial class Overview
     }
 
     protected void OpenCreateExpense() => _showCreateExpenseModal = true;
-    protected void OpenCreateItem() => _showCreateItem= true;
+    protected void OpenCreateItem() => _showCreateItemModal= true;
     protected void OpenCreateItemCategory() => _showCreateItemCategory= true;
+    private void OpenEditExpense(ExpenseDtoRead exp)
+    {
+        _selectedExpenseId = exp.Id;
+        _expenseInitialForUpdate = new(exp.ItemId, exp.Cost, exp.Date.ToLocalTime());
+        _showUpdateExpenseModal = true;
+    }
+    private void OpenEditItem(ItemDtoRead item)
+    {
+        _selectedItemId = item.Id;
+        _itemInitialForUpdate = new(item.ItemCategoryId, item.Name);
+        _showUpdateItemModal = true;
+    }
+    private void OpenEditItemCategory(Guid id) { /* ... */ }
+    private void OpenDeleteExpense(Guid id)
+    {
+        _deleteTargetId = id;
+        _deleteMessage = "Are you sure you want to delete this expense?";
+        _currentDeleteAction = async (guid) =>
+        {
+            try
+            {
+                await ExpenseService.DeleteAsync(guid);
+                _expenses = (await ExpenseService.GetAllAsync()).ToList();
+                _showDeleteModal = false;
+            }
+            finally
+            {
+                _deleting = false;
+                _showDeleteModal = false;
+                await InvokeAsync(StateHasChanged);
+            }
+        };
+        _showDeleteModal = true;
+    }
+    private void OpenDeleteItem(Guid id)
+    {
+        _deleteTargetId = id;
+        _deleteMessage = "Are you sure you want to delete this item?";
+        _currentDeleteAction = async (guid) =>
+        {
+            try
+            {
+                await ItemService.DeleteAsync(guid);
+                _items = (await ItemService.GetAllAsync()).ToList();
+                _showDeleteModal = false;
+            }
+            finally
+            {
+                _deleting = false;
+                _showDeleteModal = false;
+                UpdateVmData();
+                await InvokeAsync(StateHasChanged);
+            }
+        };
+        _showDeleteModal = true;
+    }
+    private void OpenDeleteItemCategory(Guid id)
+    {
+        _deleteTargetId = id;
+        _deleteMessage = "Are you sure you want to delete this category?";
+        _currentDeleteAction = async (guid) =>
+        {
+            try
+            {
+                await ItemCategoryService.DeleteAsync(guid);
+                _itemCategories = (await ItemCategoryService.GetAllAsync()).ToList();
+            }
+            finally
+            {
+                _deleting = false;
+                _showDeleteModal = false;
+                UpdateVmData();
+                await InvokeAsync(StateHasChanged);
+            }
+
+
+        };
+        _showDeleteModal = true;
+    }
+
+
     protected void CloseCreateExpense() {
         _expenseInitialForUpdate = new ExpenseFormData(null, 0, DateTime.Today);
         _showCreateExpenseModal = false; 
     }
-
     protected void CloseUpdateExpense()
     {
         _expenseInitialForUpdate = new ExpenseFormData(null, 0, DateTime.Today);
         _showUpdateExpenseModal = false;
     }
-    protected void CloseCreateItem() => _showCreateItem= false;
+    protected void CloseCreateItem() {
+        _itemInitialForUpdate = new ItemFormData(Guid.Empty, "");
+        _showCreateItemModal = false; }
+    protected void CloseUpdateItem()
+    {
+        _itemInitialForUpdate = new ItemFormData(Guid.Empty, "");
+        _showUpdateItemModal = false;
+    }
     protected void CloseCreateItemCategory() => _showCreateItemCategory = false;
+    private void CloseDeleteModal() => _showDeleteModal = false;
 
     private async Task HandleCreateExpenseAsync(ExpenseFormData data)
     {
@@ -106,20 +198,25 @@ public partial class Overview
             await InvokeAsync(StateHasChanged);
         }
     }
-    private async Task HandleCreateItemAsync(ItemDtoCreate dto)
+    private async Task HandleCreateItemAsync(ItemFormData data)
     {
         _saving = true;
         try
         {
+            var dto = new ItemDtoCreate(
+                data.Name,
+                data.ItemCategoryId
+            );
+
             await ItemService.CreateAsync(dto);
             _items = (await ItemService.GetAllAsync()).ToList();
-            _showCreateItem = false;
+            CloseCreateItem();
         }
         finally
         {
             UpdateVmData();
-            await InvokeAsync(StateHasChanged);
             _saving = false;
+            await InvokeAsync(StateHasChanged);
         }
     }
     private async Task HandleCreateItemCategoryAsync(ItemCategoryDtoCreate dto)
@@ -138,100 +235,47 @@ public partial class Overview
             _saving = false;
         }
     }
-
-    private void OpenEditExpense(ExpenseDtoRead exp)
-    {
-        _selectedExpenseId = exp.Id;
-        _expenseInitialForUpdate = new(exp.ItemId, exp.Cost, exp.Date.ToLocalTime());
-        _showUpdateExpenseModal = true;
-    }
-    private void OpenEditItem(Guid id) { /* ... */ }
-    private void OpenEditItemCategory(Guid id) { /* ... */ }
-
     private async Task HandleUpdateExpenseAsync(ExpenseFormData data)
     {
         if (_selectedExpenseId == Guid.Empty) return;
 
-        _saving = true; 
+        _saving = true;
         try
         {
             var dto = new ExpenseDtoUpdate(_selectedExpenseId, data.ItemId, data.Cost, data.DateUtc);
             await ExpenseService.UpdateAsync(dto);
-            _showUpdateExpenseModal = false; await InvokeAsync(StateHasChanged);
-            _expenses = (await ExpenseService.GetAllAsync()).ToList();
-        }
-        finally { 
-            _saving = false; await InvokeAsync(StateHasChanged);
-        }
-    }
-    private void OpenDeleteExpense(Guid id)
-    {
-        _deleteTargetId = id;
-        _deleteMessage = "Are you sure you want to delete this expense?";
-        _currentDeleteAction = async (guid) =>
-        {
-            try {           
-            await ExpenseService.DeleteAsync(guid);
-            _expenses = (await ExpenseService.GetAllAsync()).ToList();
-            _showDeleteModal = false;
-        }
-            finally
-            {
-            _deleting = false;
-            _showDeleteModal = false;
+            _showUpdateExpenseModal = false; 
             await InvokeAsync(StateHasChanged);
-            }
-    };
-        _showDeleteModal = true;
-    }
-
-
-    private void OpenDeleteItem(Guid id)
-    {
-        _deleteTargetId = id;
-        _deleteMessage = "Are you sure you want to delete this item?";
-        _currentDeleteAction = async (guid) =>
-        {
-            try { 
-            await ItemService.DeleteAsync(guid);
-            _items = (await ItemService.GetAllAsync()).ToList();
-            _showDeleteModal = false;
+            _expenses = (await ExpenseService.GetAllAsync()).ToList();
         }
-            finally
-            {
-            _deleting = false;
-            _showDeleteModal = false;
-                UpdateVmData();
-                await InvokeAsync(StateHasChanged);
-            }
-    };
-        _showDeleteModal = true;
-    }
-    private void OpenDeleteItemCategory(Guid id)
-    {
-        _deleteTargetId = id;
-        _deleteMessage = "Are you sure you want to delete this category?";
-        _currentDeleteAction = async (guid) =>
+        finally
         {
-            try
-            {    
-                await ItemCategoryService.DeleteAsync(guid);
-                _itemCategories = (await ItemCategoryService.GetAllAsync()).ToList();
-            }
-            finally
-            {
-                _deleting = false;
-                _showDeleteModal = false;
-                UpdateVmData();
-                await InvokeAsync(StateHasChanged);
-            }
+            _saving = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+    private async Task HandleUpdateItemAsync(ItemFormData data)
+    {
+        if (_selectedItemId == Guid.Empty) return;
 
-
-        };
-        _showDeleteModal = true;
+        _saving = true;
+        try
+        {
+            var dto = new ItemDtoUpdate(_selectedItemId,data.Name,data.ItemCategoryId);
+            await ItemService.UpdateAsync(dto);
+            _showUpdateItemModal = false; 
+            await InvokeAsync(StateHasChanged);
+            _items = (await ItemService.GetAllAsync()).ToList();
+        }
+        finally
+        {
+            _saving = false;
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
-    private void CloseDeleteModal() => _showDeleteModal = false;
+
+
 
     private async void UpdateVmData()
     {
@@ -245,7 +289,7 @@ public partial class Overview
         .ToList();
 
         var itemCategoryData = await ItemCategoryService.GetAllAsync();
-        _createModalItemCategories = itemCategoryData.Select(ic => new CreateItemModal.ItemCategoryListDto
+        _createModalItemCategories = itemCategoryData.Select(ic => new ItemCategoryListDto
         {
             Id = ic.Id,
             Name = ic.Name,
