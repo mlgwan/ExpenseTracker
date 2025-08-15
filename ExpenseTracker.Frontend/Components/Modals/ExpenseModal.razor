@@ -21,7 +21,6 @@
 
                 <EditForm Model="_vm" OnValidSubmit="HandleSubmitAsync">
                     <DataAnnotationsValidator />
-                    <ValidationSummary />
 
                     <div class="modal-body">
                         <!-- Item selector -->
@@ -42,7 +41,7 @@
                         <!-- Cost -->
                         <div class="mb-3">
                             <label class="form-label">Cost</label>
-                            <InputNumber class="form-control" @bind-Value="_vm.Cost" disabled="@Saving" />
+                            <InputNumber class="form-control" @bind-Value="_vm.Cost" disabled="@Saving" step="0.01"/>
                             <ValidationMessage For="@(() => _vm.Cost)" />
                         </div>
 

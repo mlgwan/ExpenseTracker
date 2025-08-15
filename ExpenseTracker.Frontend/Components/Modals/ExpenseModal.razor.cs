@@ -72,8 +72,8 @@ namespace ExpenseTracker.Frontend.Components
         private sealed class ExpenseVm
         {
             public string? ItemIdString { get; set; }
-            [Required]
-            public decimal Cost { get; set; }
+            [CurrencyAmount]
+            public decimal Cost { get; set; } = 0.01m;
             public DateTime Date { get; set; }
         }
     }
