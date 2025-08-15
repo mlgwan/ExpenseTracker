@@ -10,7 +10,8 @@ public partial class Overview
     private bool _showUpdateExpenseModal;
     private bool _showCreateItemModal;
     private bool _showUpdateItemModal;
-    private bool _showCreateItemCategory;
+    private bool _showCreateItemCategoryModal;
+    private bool _showUpdateItemCategoryModal;
     private bool _saving;
 
     private List<ExpenseDtoRead> _expenses = new();
@@ -23,6 +24,7 @@ public partial class Overview
 
     private ExpenseFormData _expenseInitialForUpdate; 
     private ItemFormData _itemInitialForUpdate;
+    private ItemCategoryFormData _itemCategoryInitialForUpdate;
 
 
 
@@ -38,6 +40,7 @@ public partial class Overview
 
     private Guid _selectedExpenseId = Guid.Empty;
     private Guid _selectedItemId = Guid.Empty;
+    private Guid _selectedItemCategoryId = Guid.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -75,7 +78,7 @@ public partial class Overview
 
     protected void OpenCreateExpense() => _showCreateExpenseModal = true;
     protected void OpenCreateItem() => _showCreateItemModal= true;
-    protected void OpenCreateItemCategory() => _showCreateItemCategory= true;
+    protected void OpenCreateItemCategory() => _showCreateItemCategoryModal= true;
     private void OpenEditExpense(ExpenseDtoRead exp)
     {
         _selectedExpenseId = exp.Id;
@@ -88,7 +91,12 @@ public partial class Overview
         _itemInitialForUpdate = new(item.ItemCategoryId, item.Name);
         _showUpdateItemModal = true;
     }
-    private void OpenEditItemCategory(Guid id) { /* ... */ }
+    private void OpenEditItemCategory(ItemCategoryDtoRead ic)
+    {
+        _selectedItemCategoryId = ic.Id;
+        _itemCategoryInitialForUpdate = new(ic.Name);
+        _showUpdateItemCategoryModal = true;
+    }
     private void OpenDeleteExpense(Guid id)
     {
         _deleteTargetId = id;
@@ -174,7 +182,16 @@ public partial class Overview
         _itemInitialForUpdate = new ItemFormData(Guid.Empty, "");
         _showUpdateItemModal = false;
     }
-    protected void CloseCreateItemCategory() => _showCreateItemCategory = false;
+    protected void CloseCreateItemCategory() {
+        _itemCategoryInitialForUpdate = new ItemCategoryFormData(string.Empty);
+        _showCreateItemCategoryModal = false; 
+    }
+    protected void CloseUpdateItemCategory()
+    {
+        _itemCategoryInitialForUpdate = new ItemCategoryFormData(string.Empty);
+        _showUpdateItemCategoryModal = false;
+
+    }
     private void CloseDeleteModal() => _showDeleteModal = false;
 
     private async Task HandleCreateExpenseAsync(ExpenseFormData data)
@@ -219,14 +236,16 @@ public partial class Overview
             await InvokeAsync(StateHasChanged);
         }
     }
-    private async Task HandleCreateItemCategoryAsync(ItemCategoryDtoCreate dto)
+    private async Task HandleCreateItemCategoryAsync(ItemCategoryFormData data)
     {
         _saving = true;
         try
         {
+            var dto = new ItemCategoryDtoCreate(data.Name);
+
             await ItemCategoryService.CreateAsync(dto);
             _itemCategories = (await ItemCategoryService.GetAllAsync()).ToList();
-            _showCreateItemCategory = false;
+            _showCreateItemCategoryModal = false;
         }
         finally
         {
@@ -261,15 +280,36 @@ public partial class Overview
         _saving = true;
         try
         {
-            var dto = new ItemDtoUpdate(_selectedItemId,data.Name,data.ItemCategoryId);
+            var dto = new ItemDtoUpdate(_selectedItemId, data.Name, data.ItemCategoryId);
             await ItemService.UpdateAsync(dto);
-            _showUpdateItemModal = false; 
+            _showUpdateItemModal = false;
             await InvokeAsync(StateHasChanged);
             _items = (await ItemService.GetAllAsync()).ToList();
         }
         finally
         {
             _saving = false;
+            UpdateVmData();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+    private async Task HandleUpdateItemCategoryAsync(ItemCategoryFormData data)
+    {
+        if (_selectedItemCategoryId == Guid.Empty) return;
+
+        _saving = true;
+        try
+        {
+            var dto = new ItemCategoryDtoUpdate(_selectedItemCategoryId, data.Name);
+            await ItemCategoryService.UpdateAsync(dto);
+            _showUpdateItemCategoryModal = false;
+            await InvokeAsync(StateHasChanged);
+            _itemCategories = (await ItemCategoryService.GetAllAsync()).ToList();
+        }
+        finally
+        {
+            _saving = false; 
+            UpdateVmData();
             await InvokeAsync(StateHasChanged);
         }
     }
@@ -279,7 +319,6 @@ public partial class Overview
 
     private async void UpdateVmData()
     {
-        // Map your real item dto to the lightweight dropdown dto if needed
         var itemData = await ItemService.GetAllAsync();
         _createModalItems = itemData.Select(i => new ItemListDto
         {

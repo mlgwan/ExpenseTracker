@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System.ComponentModel.DataAnnotations;
 
 namespace ExpenseTracker.Frontend.Components
 {
@@ -60,6 +61,7 @@ namespace ExpenseTracker.Frontend.Components
         private sealed class ItemVm
         {
             public Guid ItemCategoryId { get; set; }
+            [Required]
             public string Name { get; set; }
         }
     }

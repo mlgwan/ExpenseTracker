@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System.ComponentModel.DataAnnotations;
 
 namespace ExpenseTracker.Frontend.Components
 {
@@ -71,6 +72,7 @@ namespace ExpenseTracker.Frontend.Components
         private sealed class ExpenseVm
         {
             public string? ItemIdString { get; set; }
+            [Required]
             public decimal Cost { get; set; }
             public DateTime Date { get; set; }
         }

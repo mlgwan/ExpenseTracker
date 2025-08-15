@@ -81,20 +81,20 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
             </tr>
         </thead>
         <tbody>
-            @foreach (var i in _items)
+            @foreach (var item in _items)
             {
                 <tr>
-                    <td>@i.Name</td>
-                    <td>@i.ItemCategoryName</td>
+                    <td>@item.Name</td>
+                    <td>@item.ItemCategoryName</td>
                     <td class="text-center">
                         <button class="btn btn-sm btn-outline-primary me-1"
                                 title="Edit"
-                                @onclick="() => OpenEditItem(i)">
+                                @onclick="() => OpenEditItem(item)">
                             <i class="bi bi-pencil"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-danger"
                                 title="Delete"
-                                @onclick="() => OpenDeleteItem(i.Id)">
+                                @onclick="() => OpenDeleteItem(item.Id)">
                             <i class="bi bi-trash"></i>
                         </button>
                     </td>
@@ -133,7 +133,7 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
                     <td class="text-center">
                         <button class="btn btn-sm btn-outline-primary me-1"
                                 title="Edit"
-                                @onclick="() => OpenEditItemCategory(ic.Id)">
+                                @onclick="() => OpenEditItemCategory(ic)">
                             <i class="bi bi-pencil"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-danger"
@@ -188,12 +188,21 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
            OnCancel="@CloseUpdateItem"
            OnSubmit="@HandleUpdateItemAsync" />
 
-<CreateItemCategoryModal
-    Visible="@_showCreateItemCategory"
-    Saving="@_saving"
-    OnSave="HandleCreateItemCategoryAsync"
-    oncancel="CloseCreateItemCategory"
-    />
+
+<ItemCategoryModal Visible="@_showCreateItemCategoryModal"
+                   Saving="@_saving"
+                   Title="Create item category"
+                   SubmitLabel="Save"
+                   OnCancel="@CloseCreateItemCategory"
+                   OnSubmit="@HandleCreateItemCategoryAsync" />
+
+<ItemCategoryModal Visible="@_showUpdateItemCategoryModal"
+                   Saving="@_saving"
+                   Title="Update item category"
+                   SubmitLabel="Save"
+                   OnCancel="@CloseUpdateItemCategory"
+                   OnSubmit="@HandleUpdateItemCategoryAsync" />
+
 
 <ConfirmDeleteModal
     Visible="@_showDeleteModal"
