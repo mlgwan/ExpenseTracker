@@ -199,7 +199,8 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
 <ItemCategoryModal Visible="@_showUpdateItemCategoryModal"
                    Saving="@_saving"
                    Title="Update item category"
-                   SubmitLabel="Save"
+                   SubmitLabel="Update"
+                   InitialValues="_itemCategoryInitialForUpdate"
                    OnCancel="@CloseUpdateItemCategory"
                    OnSubmit="@HandleUpdateItemCategoryAsync" />
 
