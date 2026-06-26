@@ -1,5 +1,6 @@
 ﻿using ExpenseTracker.Frontend.Services.Interfaces;
 using ExpenseTracker.Shared.Dto.Expense;
+using System.Net.Http.Json;
 
 namespace ExpenseTracker.Frontend.Services;
 
