@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.Frontend", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.Shared", "ExpenseTracker.Shared\ExpenseTracker.Shared.csproj", "{6C062F38-B712-4DE2-A5F2-8DC9BE1296C4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.DataTransfer", "ExpenseTracker.DataTransfer\ExpenseTracker.DataTransfer.csproj", "{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,6 +32,10 @@ Global
 		{6C062F38-B712-4DE2-A5F2-8DC9BE1296C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6C062F38-B712-4DE2-A5F2-8DC9BE1296C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6C062F38-B712-4DE2-A5F2-8DC9BE1296C4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

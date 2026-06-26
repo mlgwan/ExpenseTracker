@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "API + Frontend",
+    "Projects": [
+      {
+        "Path": "ExpenseTracker.API\\ExpenseTracker.API.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      },
+      {
+        "Path": "ExpenseTracker.Frontend\\ExpenseTracker.Frontend.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      }
+    ]
+  }
+]
