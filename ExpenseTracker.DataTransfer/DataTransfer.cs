@@ -1,4 +1,6 @@
-﻿using ExpenseTracker.Frontend.Services.Interfaces;
+﻿using ExpenseTracker.DataTransfer.Utils;
+using ExpenseTracker.Frontend.Services.Interfaces;
+using Microsoft.Extensions.Configuration;
 
 namespace ExpenseTracker.DataTransfer
 {
@@ -10,12 +12,14 @@ namespace ExpenseTracker.DataTransfer
         {
             _itemService = itemService;
         }
-
-        public async Task TransferData(string excelFilePath)
+        public async Task TransferData(IConfiguration configuration)
         {
             var itemsDatabase = await _itemService.GetAllAsync();
+            var excelFilePath = HelperMethods.GetRequiredSetting<string>("ExcelFilePath", configuration);
 
-            var excelRows = ExcelReader.GetRows(excelFilePath);
+            var excelReader = new ExcelReader(configuration);
+
+            var excelRows = excelReader.GetRows(excelFilePath);
 
             foreach (var excelRow in excelRows)
             {

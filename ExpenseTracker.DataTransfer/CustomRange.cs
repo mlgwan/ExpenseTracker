@@ -1,15 +1,15 @@
 ﻿namespace ExpenseTracker.DataTransfer
 {
-    // Written by drharris from stackoverflow.com (https://stackoverflow.com/questions/5343006/is-there-a-c-sharp-type-for-representing-an-integer-range)
+    // Adapted from drharris from stackoverflow.com (https://stackoverflow.com/questions/5343006/is-there-a-c-sharp-type-for-representing-an-integer-range)
     /// <summary>The Range class.</summary>
     /// <typeparam name="T">Generic parameter.</typeparam>
     public class CustomRange<T> where T : IComparable<T>
     {
         /// <summary>Minimum value of the range.</summary>
-        public T Minimum { get; set; }
+        public required T Minimum { get; set; }
 
         /// <summary>Maximum value of the range.</summary>
-        public T Maximum { get; set; }
+        public required T Maximum { get; set; }
 
         /// <summary>Presents the Range in readable format.</summary>
         /// <returns>String representation of the Range</returns>

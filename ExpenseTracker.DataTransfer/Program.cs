@@ -1,4 +1,5 @@
 ﻿using ExpenseTracker.DataTransfer;
+using ExpenseTracker.DataTransfer.Utils;
 using ExpenseTracker.Frontend.Services;
 using ExpenseTracker.Frontend.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,14 +7,7 @@ using Microsoft.Extensions.Hosting;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
-var apiBaseUrl = Environment.GetEnvironmentVariable("ApiBaseUrl")
-    ?? builder.Configuration["ApiBaseUrl"]
-    ?? throw new InvalidOperationException("ApiBaseUrl must be configured");
-
-
-var excelFilePath = Environment.GetEnvironmentVariable("ExcelFilePath")
-    ?? builder.Configuration["ExcelFilePath"]
-    ?? throw new InvalidOperationException("ExcelFilePath must be configured");
+var apiBaseUrl = HelperMethods.GetRequiredSetting<string>("ApiBaseUrl", builder.Configuration);
 
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
 builder.Services.AddScoped<IItemCategoryService, ItemCategoryService>();
@@ -31,4 +25,5 @@ builder.Services.AddScoped<DataTransfer>();
 var app = builder.Build();
 var processor = app.Services.GetRequiredService<DataTransfer>();
 
-await processor.TransferData(excelFilePath);
+await processor.TransferData(builder.Configuration);
+

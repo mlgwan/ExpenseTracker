@@ -2,8 +2,8 @@
 {
     internal class ExcelExpense
     {
-        public string Category { get; set; }
-        public string Item { get; set; }
+        public string Category { get; set; } = string.Empty;
+        public string Item { get; set; } = string.Empty;
         public decimal Cost { get; set; }
     }
 }
