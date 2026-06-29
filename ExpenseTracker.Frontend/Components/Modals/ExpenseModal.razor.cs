@@ -77,11 +77,7 @@ namespace ExpenseTracker.Frontend.Components
             public DateTime Date { get; set; }
         }
     }
-
-    // Neutral, UI-shaped payload emitted by the modal
     public sealed record ExpenseFormData(Guid? ItemId, decimal Cost, DateTime DateUtc);
-
-    // If your ItemListDto isn't globally available in this namespace, include or import it here.
     public sealed class ItemListDto
     {
         public Guid Id { get; set; }

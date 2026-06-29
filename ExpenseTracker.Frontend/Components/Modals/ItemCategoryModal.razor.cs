@@ -59,8 +59,6 @@ namespace ExpenseTracker.Frontend.Components
             public string Name { get; set; }
         }
     }
-
-    // Neutral, UI-shaped payload emitted by the modal
     public sealed record ItemCategoryFormData(string Name);
 
 }

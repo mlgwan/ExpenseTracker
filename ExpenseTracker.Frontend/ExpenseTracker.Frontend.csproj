@@ -7,12 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ExpenseTracker.Shared\ExpenseTracker.Shared.csproj" />
+    <Compile Remove="Enums\**" />
+    <Compile Remove="UI\experiment\**" />
+    <Content Remove="Enums\**" />
+    <Content Remove="UI\experiment\**" />
+    <EmbeddedResource Remove="Enums\**" />
+    <EmbeddedResource Remove="UI\experiment\**" />
+    <None Remove="Enums\**" />
+    <None Remove="UI\experiment\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Components\experiment\" />
-    <Folder Include="Enums\" />
+    <ProjectReference Include="..\ExpenseTracker.Shared\ExpenseTracker.Shared.csproj" />
   </ItemGroup>
 
 </Project>

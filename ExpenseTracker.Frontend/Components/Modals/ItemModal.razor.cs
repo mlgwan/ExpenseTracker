@@ -41,6 +41,7 @@ namespace ExpenseTracker.Frontend.Components
             {
                 _initializedForSession = false;
             }
+
         }
 
         private async Task HandleSubmitAsync()
@@ -54,6 +55,7 @@ namespace ExpenseTracker.Frontend.Components
             );
 
             await OnSubmit.InvokeAsync(payload);
+
         }
 
         private async Task OnCancelClick() => await OnCancel.InvokeAsync();
@@ -66,10 +68,8 @@ namespace ExpenseTracker.Frontend.Components
         }
     }
 
-    // Neutral, UI-shaped payload emitted by the modal
     public sealed record ItemFormData(Guid ItemCategoryId, string Name);
 
-    // If your ItemListDto isn't globally available in this namespace, include or import it here.
     public sealed class ItemCategoryListDto
     {
         public Guid Id { get; set; }

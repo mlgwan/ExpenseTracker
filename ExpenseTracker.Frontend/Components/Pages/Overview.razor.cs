@@ -1,4 +1,5 @@
-﻿using ExpenseTracker.Shared.Dto.Expense;
+﻿using ExpenseTracker.Frontend.ViewModels;
+using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
 
@@ -16,17 +17,49 @@ public partial class Overview
 
     private List<ExpenseDtoRead> _expenses = new();
     private List<ItemDtoRead> _items = new();
-    private List<ItemCategoryDtoRead> _itemCategories= new();
+    private List<ItemCategoryDtoRead> _itemCategories = new();
 
     private Dictionary<Guid, int>? _itemCountByCategoryMap = new();
     private List<ItemListDto> _createModalItems = new();
     private List<ItemCategoryListDto> _createModalItemCategories = new();
 
-    private ExpenseFormData _expenseInitialForUpdate; 
+    private ItemFormData _itemInitialForCreate;
+
+    private ExpenseFormData _expenseInitialForUpdate;
     private ItemFormData _itemInitialForUpdate;
     private ItemCategoryFormData _itemCategoryInitialForUpdate;
 
+    private IEnumerable<ExpenseMonthGroup> GroupedExpenses =>
+    _expenses
+        .OrderByDescending(e => e.Date)
+        .GroupBy(e => new DateTime(e.Date.Year, e.Date.Month, 1))
+        .Select(month => new ExpenseMonthGroup
+        {
+            Month = month.Key,
 
+            Days = month
+                .GroupBy(e => DateOnly.FromDateTime(e.Date))
+                .OrderByDescending(d => d.Key)
+                .Select(day => new ExpenseDayGroup
+                {
+                    Day = day.Key,
+                    Expenses = day.ToList()
+                })
+                .ToList()
+        });
+
+    private IEnumerable<ItemCategoryGroup> GroupedItems =>
+    _itemCategories
+        .OrderBy(c => c.Name)
+        .Select(category => new ItemCategoryGroup
+        {
+            Category = category,
+
+            Items = _items
+                .Where(i => i.ItemCategoryId == category.Id)
+                .OrderBy(i => i.Name)
+                .ToList()
+        });
 
     private bool _loading;
     private string? _error;
@@ -77,7 +110,10 @@ public partial class Overview
     }
 
     protected void OpenCreateExpense() => _showCreateExpenseModal = true;
-    protected void OpenCreateItem() => _showCreateItemModal= true;
+    protected void OpenCreateItem(Guid categoryId){
+        _itemInitialForCreate = new(categoryId, "");
+        _showCreateItemModal= true;
+    }
     protected void OpenCreateItemCategory() => _showCreateItemCategoryModal= true;
     private void OpenEditExpense(ExpenseDtoRead exp)
     {
