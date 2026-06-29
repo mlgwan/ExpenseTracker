@@ -50,12 +50,31 @@ public class ItemCategoryController : ControllerBase
         return Ok(data);
     }
 
-    [HttpGet("{id:guid}")]
+    [HttpGet("id/{id:guid}")]
     public async Task<ActionResult<ItemCategoryDtoRead>> GetById(Guid id, CancellationToken ct)
     {
         var expense = await _dbContext.ItemCategories
             .AsNoTracking()
             .Where(ic => ic.Id == id)
+            .Select(ic => new ItemCategoryDtoRead(
+                ic.Id,
+                ic.Name))
+            .FirstOrDefaultAsync(ct);
+
+        if (expense is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(expense);
+    }
+
+    [HttpGet("name/{name}")]
+    public async Task<ActionResult<ItemCategoryDtoRead>> GetByName(string name, CancellationToken ct)
+    {
+        var expense = await _dbContext.ItemCategories
+            .AsNoTracking()
+            .Where(ic => ic.Name == name)
             .Select(ic => new ItemCategoryDtoRead(
                 ic.Id,
                 ic.Name))
@@ -119,6 +138,7 @@ public class ItemCategoryController : ControllerBase
         {
             return NotFound($"No itemCategory was found with the ID: {id}");
         }
-        #endregion
+        
     }
+    #endregion
 }

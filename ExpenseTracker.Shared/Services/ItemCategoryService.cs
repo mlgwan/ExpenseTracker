@@ -1,6 +1,8 @@
 ﻿using ExpenseTracker.Frontend.Services.Interfaces;
 using ExpenseTracker.Shared.Dto.ItemCategory;
+using System.Net;
 using System.Net.Http.Json;
+using System.Xml.Linq;
 
 namespace ExpenseTracker.Frontend.Services
 {
@@ -17,11 +19,28 @@ namespace ExpenseTracker.Frontend.Services
             return await _httpClient.GetFromJsonAsync<IEnumerable<ItemCategoryDtoRead>>("ItemCategory");
         }
 
-        public async Task<ItemCategoryDtoRead> GetById(Guid id)
+        public async Task<ItemCategoryDtoRead?> GetById(Guid id)
         {
-            return await _httpClient.GetFromJsonAsync<ItemCategoryDtoRead>($"ItemCategory/{id}");
-        }
+            var response = await _httpClient.GetAsync($"ItemCategory/id/{id}");
 
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return null;
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<ItemCategoryDtoRead>();
+        }
+        public async Task<ItemCategoryDtoRead?> GetByName(string name)
+        {
+            var response = await _httpClient.GetAsync($"ItemCategory/name/{name}");
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return null;
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<ItemCategoryDtoRead>();
+        }
         public async Task CreateAsync(ItemCategoryDtoCreate dto)
         {
             var resp = await _httpClient.PostAsJsonAsync("ItemCategory", dto);

@@ -57,7 +57,6 @@ namespace ExpenseTracker.DataTransfer
         }
 
         private record CostEntry(decimal Cost, int Location);
-
         private CostEntry GetCostEntryFromPosition(int position, IReadOnlyDictionary<int, Cell> cellMap)
         {
             if (cellMap.TryGetValue(position, out Cell? cell))
@@ -152,7 +151,7 @@ namespace ExpenseTracker.DataTransfer
                         var newExcelRow = new ExcelRow();
                         
                         // Set the date
-                        newExcelRow.date = DateTime.FromOADate(double.Parse(rawDateValue));
+                        newExcelRow.Date = DateTime.FromOADate(double.Parse(rawDateValue));
 
                         // Set the expenses
                         var costEntries = GetCostEntriesPerRow(row, itemNames.Count + _columnStartingIndex); // the cost and position for each cell in the row

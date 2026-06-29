@@ -2,7 +2,7 @@
 {
     internal class ExcelRow
     {
-        public DateTime date { get; set; }
+        public DateTime Date { get; set; }
 
         public List<ExcelExpense> ExcelExpenses { get; set; } = [];
 
