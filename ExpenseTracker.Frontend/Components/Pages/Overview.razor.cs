@@ -29,23 +29,30 @@ public partial class Overview
     private ItemFormData _itemInitialForUpdate;
     private ItemCategoryFormData _itemCategoryInitialForUpdate;
 
-    private IEnumerable<ExpenseMonthGroup> GroupedExpenses =>
-    _expenses
-        .OrderByDescending(e => e.Date)
-        .GroupBy(e => new DateTime(e.Date.Year, e.Date.Month, 1))
-        .Select(month => new ExpenseMonthGroup
+    private IEnumerable<ExpenseYearGroup> GroupedExpenses =>
+    _expenses.OrderByDescending(e => e.Date)
+        .GroupBy(e => e.Date.Year)
+        .Select(year => new ExpenseYearGroup
         {
-            Month = month.Key,
+            Year = year.Key,
+            Months = year
+                    .GroupBy(e => e.Date.Month)
+                    .OrderByDescending(m => m.Key)
+                    .Select(month => new ExpenseMonthGroup
+                    {
+                        Month = new DateTime(year.Key, month.Key, 1),
 
-            Days = month
-                .GroupBy(e => DateOnly.FromDateTime(e.Date))
-                .OrderByDescending(d => d.Key)
-                .Select(day => new ExpenseDayGroup
-                {
-                    Day = day.Key,
-                    Expenses = day.ToList()
-                })
-                .ToList()
+                        Days = month
+                                .GroupBy(e => DateOnly.FromDateTime(e.Date))
+                                .OrderByDescending(d => d.Key)
+                                .Select(day => new ExpenseDayGroup
+                                {
+                                    Day = day.Key,
+                                    Expenses = day.ToList()
+                                })
+                                .ToList()
+                    })
+                    .ToList()
         });
 
     private IEnumerable<ItemCategoryGroup> GroupedItems =>

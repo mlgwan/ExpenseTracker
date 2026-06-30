@@ -27,10 +27,10 @@
         <i class="bi bi-plus-lg"></i>
     </button>
 
-    @foreach (var month in GroupedExpenses)
+    @foreach (var year in GroupedExpenses)
     {
-        <ExpenseMonthAccordion
-            MonthGroup="month"
+        <ExpenseYearAccordion
+            YearGroup="year"
             OnEditExpense="OpenEditExpense"
             OnDeleteExpense="OpenDeleteExpense" />
     }
@@ -50,6 +50,7 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
         <i class="bi bi-plus-lg"></i>
     </button>
 
+    <div style="padding-top: 15px;">
     @foreach (var category in GroupedItems)
     {
         <ItemCategoryAccordion CategoryGroup="category"
@@ -59,6 +60,7 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
                                OnDeleteCategory="OpenDeleteItemCategory"
                                OnCreateItem="OpenCreateItem"/>
     }
+    </div>
 }
 
 <ExpenseModal Visible="@_showCreateExpenseModal"
