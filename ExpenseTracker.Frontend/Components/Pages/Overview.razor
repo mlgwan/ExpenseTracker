@@ -2,13 +2,11 @@
 @using ExpenseTracker.Frontend.Components
 @using ExpenseTracker.Frontend.Components.Accordions
 @using ExpenseTracker.Frontend.Components.Common
-@using ExpenseTracker.Frontend.Services
 @using ExpenseTracker.Frontend.Services.Interfaces
-@using ExpenseTracker.Shared.Dto.Expense
 @inject IExpenseService ExpenseService
 @inject IItemService ItemService
 @inject IItemCategoryService ItemCategoryService
-
+@inject IJSRuntime JS
 @rendermode InteractiveServer
 
 <h3>Overview</h3>
@@ -20,12 +18,28 @@
 
 @if (_expenses.Any())
 {
-    <h5>Expenses</h5>
-    <button class="btn btn-outline-success mb-3"
-            title="Create new Expense"
-            @onclick="OpenCreateExpense">
-        <i class="bi bi-plus-lg"></i>
-    </button>
+    <div style="display:flex;justify-content:space-between;">
+        <div class="overview-header">
+            <h5>Expenses</h5>
+            <button class="btn btn-outline-success mb-3"
+                    title="Create new Expense"
+                    @onclick="OpenCreateExpense"
+            >
+                <i class="bi bi-plus-lg"></i>
+            </button>
+        </div>
+        <div class="overview-header">
+            <h5>Download</h5>
+            <button class="btn btn-outline-info mb-3"
+                    title="Download as .csv"
+                    @onclick="DownloadExpensesAsCsv"
+            >
+                <i class="bi bi-download"></i>
+            </button>
+        </div>
+    </div>
+    
+    
 
     @foreach (var year in GroupedExpenses)
     {

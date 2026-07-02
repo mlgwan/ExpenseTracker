@@ -64,7 +64,7 @@ namespace ExpenseTracker.Frontend.Components
         {
             public Guid ItemCategoryId { get; set; }
             [Required]
-            public string Name { get; set; }
+            public string Name { get; set; } = string.Empty;
         }
     }
 

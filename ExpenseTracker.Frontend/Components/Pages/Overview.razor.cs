@@ -2,9 +2,14 @@
 using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
+using Microsoft.JSInterop;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Xml.Linq;
+
 
 namespace ExpenseTracker.Frontend.Components.Pages;
-
 public partial class Overview
 {
     private bool _showCreateExpenseModal;
@@ -23,11 +28,12 @@ public partial class Overview
     private List<ItemListDto> _createModalItems = new();
     private List<ItemCategoryListDto> _createModalItemCategories = new();
 
-    private ItemFormData _itemInitialForCreate;
+    private ItemFormData? _itemInitialForCreate;
 
-    private ExpenseFormData _expenseInitialForUpdate;
-    private ItemFormData _itemInitialForUpdate;
-    private ItemCategoryFormData _itemCategoryInitialForUpdate;
+    private ExpenseFormData? _expenseInitialForUpdate;
+    private ItemFormData? _itemInitialForUpdate;
+    private ItemCategoryFormData? _itemCategoryInitialForUpdate;
+
 
     private IEnumerable<ExpenseYearGroup> GroupedExpenses =>
     _expenses.OrderByDescending(e => e.Date)
@@ -96,6 +102,7 @@ public partial class Overview
 
             _itemCategories = itemCategoryData.ToList();
 
+            _itemCountByCategoryMap = new Dictionary<Guid, int>();
 
             foreach (ItemCategoryDtoRead ic in itemCategoryData)
             {
@@ -116,6 +123,57 @@ public partial class Overview
         }
     }
 
+    protected async void DownloadExpensesAsCsv()
+    {
+        char separator = ';';
+
+        // for performance
+        var lookup = _expenses.ToDictionary(
+                e => (e.Date, e.ItemName),
+                e => e.Cost
+            );
+
+        var itemNames = _expenses
+            .OrderBy(e => 
+                (_items.Find(i => i.Name == e.ItemName) 
+                ?? new ItemDtoRead(Guid.Empty,string.Empty,Guid.Empty,string.Empty)
+                ).ItemCategoryName) 
+            .Select(e => e.ItemName)
+            .Distinct()
+            .ToList();
+
+        var dates = _expenses.Select(e => e.Date)
+            .Distinct()
+            .OrderBy(d => d)
+            .ToList();
+
+        var lines = new List<string>
+        {
+            $"Date{separator}" + string.Join(separator, itemNames) // header row
+        };
+
+        foreach (var date in dates)
+        {
+            var row = new List<string> { date.ToShortDateString() };
+
+            foreach (var itemName in itemNames)
+            {
+                lookup.TryGetValue((date, itemName), out var cost); ;
+                row.Add(cost.ToString() ?? "");
+            }
+
+            lines.Add(string.Join(separator, row));
+        }
+
+        var csv = string.Join(Environment.NewLine, lines);
+
+        var bytes = Encoding.UTF8.GetPreamble()
+                .Concat(Encoding.UTF8.GetBytes(csv))
+                .ToArray();
+               
+        // Download
+        await JS.InvokeVoidAsync("downloadCsvFile", "data", bytes);
+    }
     protected void OpenCreateExpense() => _showCreateExpenseModal = true;
     protected void OpenCreateItem(Guid categoryId){
         _itemInitialForCreate = new(categoryId, "");

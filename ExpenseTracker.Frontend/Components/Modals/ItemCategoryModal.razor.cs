@@ -56,7 +56,7 @@ namespace ExpenseTracker.Frontend.Components
         private sealed class ItemCategoryVm
         {
             [Required]
-            public string Name { get; set; }
+            public string Name { get; set; } = string.Empty;
         }
     }
     public sealed record ItemCategoryFormData(string Name);
