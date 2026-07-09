@@ -90,7 +90,7 @@
         // Step 2: Words → Lines
         // =====================================================
 
-        public static List<OcrLine> BuildLines(IEnumerable<OcrWord> words, int verticalTolerance = 6)
+        public static List<OcrLine> BuildLines(IEnumerable<OcrWord> words, int verticalTolerance = 4)
         {
             var sorted = words
                 .OrderBy(w => w.CenterY)
@@ -221,7 +221,7 @@
         // =====================================================
 
         private static readonly Regex PriceRegex =
-            new(@"\b(\d+,\d{2})\s*[A-Za-z]*$", RegexOptions.Compiled);
+            new(@"\b(\d+[\.,]\s*\d{2})\s*\w*$", RegexOptions.Compiled);
 
         private static readonly Regex DateRegex =
             new(@"\b(\d{2}\.\d{2}\.\d{4})\b", RegexOptions.Compiled);
@@ -234,8 +234,11 @@
             if (!match.Success)
                 return false;
 
+            var matchValue =
+                match.Groups[1].Value.Replace(',', '.').Replace(" ", "");
+
             return decimal.TryParse(
-                match.Groups[1].Value.Replace(',', '.'),
+                matchValue,
                 NumberStyles.Number,
                 CultureInfo.InvariantCulture,
                 out price);
