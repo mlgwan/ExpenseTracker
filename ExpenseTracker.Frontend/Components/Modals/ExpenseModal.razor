@@ -23,36 +23,40 @@
                     <DataAnnotationsValidator />
 
                     <div class="modal-body">
-                        <!-- Item selector -->
-                        <div class="mb-3">
-                            <label class="form-label">Item (optional)</label>
-                            <InputSelect class="form-select" @bind-Value="_vm.ItemIdString" disabled="@Saving">
-                                <option value="">- No item -</option>
-                                @if (Items is not null)
-                                {
-                                    @foreach (var it in Items)
+                      
+                        <div>
+                            <!-- Item selector -->
+                            <div class="mb-3">
+                                <label class="form-label">Item (optional)</label>
+                                <InputSelect class="form-select" @bind-Value="_vm.ItemIdString" disabled="@Saving">
+                                    <option value="">- No item -</option>
+                                    @if (Items is not null)
                                     {
-                                        <option value="@it.Id.ToString()">@it.Name</option>
+                                        @foreach (var it in Items)
+                                        {
+                                            <option value="@it.Id.ToString()">@it.Name</option>
+                                        }
                                     }
-                                }
-                            </InputSelect>
-                        </div>
+                                </InputSelect>
+                            </div>
 
-                        <!-- Cost -->
-                        <div class="mb-3">
-                            <label class="form-label">Cost</label>
-                            <InputNumber class="form-control" @bind-Value="_vm.Cost" disabled="@Saving" step="0.01"/>
-                            <ValidationMessage For="@(() => _vm.Cost)" />
-                        </div>
+                            <!-- Cost -->
+                            <div class="mb-3">
+                                <label class="form-label">Cost</label>
+                                <InputNumber class="form-control" @bind-Value="_vm.Cost" disabled="@Saving" step="0.01" />
+                                <ValidationMessage For="@(() => _vm.Cost)" />
+                            </div>
 
-                        <!-- Date -->
-                        <div class="mb-3">
-                            <label class="form-label">Date</label>
-                            <InputDate class="form-control" @bind-Value="_vm.Date" disabled="@Saving" />
-                            <ValidationMessage For="@(() => _vm.Date)" />
+                            <!-- Date -->
+                            <div class="mb-3">
+                                <label class="form-label">Date</label>
+                                <InputDate class="form-control" @bind-Value="_vm.Date" disabled="@Saving" />
+                                <ValidationMessage For="@(() => _vm.Date)" />
+                            </div>
                         </div>
-                    </div>
-
+                       
+                    </div>                    
+                    
                     <div class="modal-footer">
                         <button type="button"
                                 class="btn btn-outline-secondary"
@@ -68,6 +72,7 @@
                         </button>
                     </div>
                 </EditForm>
+
             </div>
         </div>
     </div>

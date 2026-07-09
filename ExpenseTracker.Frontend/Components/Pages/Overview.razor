@@ -23,10 +23,16 @@
             <h5>Expenses</h5>
             <button class="btn btn-outline-success mb-3"
                     title="Create new Expense"
-                    @onclick="OpenCreateExpense"
-            >
+                    @onclick="OpenCreateExpense">
                 <i class="bi bi-plus-lg"></i>
             </button>
+
+            <button class="btn btn-outline-warning mb-3"
+                    title="Scan expenses from image"
+                    @onclick="OpenScanImage">
+                <i class="bi bi-file-image"></i>
+            </button>
+
         </div>
         <div class="overview-header">
             <h5>Download</h5>
@@ -76,6 +82,15 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
     }
     </div>
 }
+
+<ScanImageModal
+              Visible="@_showScanImageModal"
+              Saving="@_saving"
+              Title="Scan expenses from image"
+              SubmitLabel="Save"
+              Items="@_createModalItems"
+              OnCancel="@CloseScanImage"
+              OnSubmit="@HandleScanImageAsync"/>
 
 <ExpenseModal Visible="@_showCreateExpenseModal"
               Saving="@_saving"

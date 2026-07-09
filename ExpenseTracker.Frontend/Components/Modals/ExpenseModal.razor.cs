@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System.ComponentModel.DataAnnotations;
 
 namespace ExpenseTracker.Frontend.Components
 {
@@ -84,3 +83,4 @@ namespace ExpenseTracker.Frontend.Components
         public string Name { get; set; } = string.Empty;
     }
 }
+

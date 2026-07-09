@@ -12,6 +12,7 @@ using System.Xml.Linq;
 namespace ExpenseTracker.Frontend.Components.Pages;
 public partial class Overview
 {
+    private bool _showScanImageModal;
     private bool _showCreateExpenseModal;
     private bool _showUpdateExpenseModal;
     private bool _showCreateItemModal;
@@ -90,39 +91,48 @@ public partial class Overview
 
     protected override async Task OnInitializedAsync()
     {
-        _error = null;
-        _loading = true;
-        try
-        {
-            var expenseData = await ExpenseService.GetAllAsync();
-            var itemData = await ItemService.GetAllAsync();
-            var itemCategoryData = await ItemCategoryService.GetAllAsync();
-            _expenses = expenseData.ToList();
-            _items = itemData.ToList();
 
-            _itemCategories = itemCategoryData.ToList();
-
-            _itemCountByCategoryMap = new Dictionary<Guid, int>();
-
-            foreach (ItemCategoryDtoRead ic in itemCategoryData)
-            {
-                var itemsByCategory = await ItemService.GetByCategoryIdAsync(ic.Id);
-                _itemCountByCategoryMap.Add(ic.Id, itemsByCategory.Count());
-            }
-
-            UpdateVmData();
-
-        }
-        catch (Exception ex)
-        {
-            _error = ex.ToString();
-        }
-        finally
-        {
-            _loading = false;
-        }
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _error = null;
+            _loading = true;
+            try
+            {
+                var expenseData = await ExpenseService.GetAllAsync();
+                var itemData = await ItemService.GetAllAsync();
+                var itemCategoryData = await ItemCategoryService.GetAllAsync();
+                _expenses = expenseData.ToList();
+                _items = itemData.ToList();
+
+                _itemCategories = itemCategoryData.ToList();
+
+                _itemCountByCategoryMap = new Dictionary<Guid, int>();
+
+                foreach (ItemCategoryDtoRead ic in itemCategoryData)
+                {
+                    var itemsByCategory = await ItemService.GetByCategoryIdAsync(ic.Id);
+                    _itemCountByCategoryMap.Add(ic.Id, itemsByCategory.Count());
+                }
+
+                UpdateVmData();
+
+            }
+            catch (Exception ex)
+            {
+                _error = ex.ToString();
+            }
+            finally
+            {
+                _loading = false;
+                StateHasChanged();
+            }
+        }
+       
+    }
     protected async void DownloadExpensesAsCsv()
     {
         char separator = ';';
@@ -174,6 +184,7 @@ public partial class Overview
         // Download
         await JS.InvokeVoidAsync("downloadCsvFile", "data", bytes);
     }
+    protected void OpenScanImage() => _showScanImageModal = true;
     protected void OpenCreateExpense() => _showCreateExpenseModal = true;
     protected void OpenCreateItem(Guid categoryId){
         _itemInitialForCreate = new(categoryId, "");
@@ -264,8 +275,11 @@ public partial class Overview
         };
         _showDeleteModal = true;
     }
-
-
+    protected void CloseScanImage()
+    {
+        _expenseInitialForUpdate = new ExpenseFormData(null, 0, DateTime.Today);
+        _showScanImageModal = false;
+    }
     protected void CloseCreateExpense() {
         _expenseInitialForUpdate = new ExpenseFormData(null, 0, DateTime.Today);
         _showCreateExpenseModal = false; 
@@ -294,6 +308,11 @@ public partial class Overview
 
     }
     private void CloseDeleteModal() => _showDeleteModal = false;
+
+    private async Task HandleScanImageAsync()
+    {
+
+    }
 
     private async Task HandleCreateExpenseAsync(ExpenseFormData data)
     {
