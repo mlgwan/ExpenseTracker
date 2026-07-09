@@ -89,6 +89,7 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
               Title="Scan expenses from image"
               SubmitLabel="Save"
               Items="@_createModalItems"
+                Categories="@_createModalItemCategories"
               OnCancel="@CloseScanImage"
               OnSubmit="@HandleScanImageAsync"/>
 

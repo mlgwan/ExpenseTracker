@@ -1,167 +1,380 @@
-﻿using ExpenseTracker.Frontend.ViewModels;
+﻿using ExpenseTracker.Frontend.Services.Interfaces;
+using ExpenseTracker.Frontend.ViewModels;
+using ExpenseTracker.Shared.Dto.Item;
+using ExpenseTracker.Shared.Dto.ItemCategory;
+using ExpenseTracker.Shared.Utils;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 
-namespace ExpenseTracker.Frontend.Components
+namespace ExpenseTracker.Frontend.Components;
+
+public partial class ScanImageModal
 {
-    public partial class ScanImageModal
+    private const string OcrEndpoint = "https://projects.ccl97.com/paddleocr/ocr";
+    private const string ImageFormat = "image/jpeg";
+    private const long MaxOriginalFileSize = 10 * 1024 * 1024;
+    private const long MaxResizedFileSize = 5 * 1024 * 1024;
+
+    private readonly List<ExpenseVm> _expenses = [];
+
+    private DateTime _receiptDate;
+
+    private string _image = string.Empty;
+    private string _errorMessage = string.Empty;
+
+    private bool _categoryModalVisible;
+    private ExpenseVm? _categoryExpense;
+
+
+    [Parameter]
+    public bool Visible { get; set; }
+
+    [Parameter]
+    public bool Saving { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = "Expense";
+
+    [Parameter]
+    public string SubmitLabel { get; set; } = "Save";
+
+
+    [Parameter]
+    public List<ItemCategoryListDto> Categories { get; set; } = [];
+
+    [Parameter]
+    public List<ItemListDto> Items { get; set; } = [];
+
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    [Parameter]
+    public EventCallback<List<ExpenseFormData>> OnSubmit { get; set; }
+
+    private bool _isProcessingImage = false;
+
+    private sealed class ExpenseVm
     {
-        // Visuals/UX
-        [Parameter] public bool Visible { get; set; }
-        [Parameter] public bool Saving { get; set; }
-        [Parameter] public string Title { get; set; } = "Expense";
-        [Parameter] public string SubmitLabel { get; set; } = "Save";
+        public Guid? ItemId { get; set; }
 
-        // Data
-        [Parameter] public IEnumerable<ItemListDto>? Items { get; set; }
-        [Parameter] public ExpenseFormData? InitialValues { get; set; }
+        public string ItemName { get; set; } = string.Empty;
 
-        // Events
-        [Parameter] public EventCallback OnCancel { get; set; }
-        [Parameter] public EventCallback<List<ExpenseFormData>> OnSubmit { get; set; }
+        public Guid? CategoryId { get; set; }
 
-        private readonly string TitleId = $"scanImageModalTitle_{Guid.NewGuid():N}";
-        
-        private List<ExpenseVm> _expenses = [];
-        private DateTime _receiptDate;
-        private async Task HandleSubmitAsync()
+        public bool IsExistingItem => ItemId.HasValue;
+
+        [CurrencyAmount]
+        public decimal Cost { get; set; }
+    }
+
+
+
+    private async Task HandleSubmitAsync()
+    {
+        if (_expenses.Any(x => x.ItemId is null))
         {
-            var payload = new List<ExpenseFormData>();
-            foreach (var expense in _expenses)
-            {
-                // Normalize to UTC so parents get consistent data
-                payload.Add( new ExpenseFormData(
-                    ItemId: expense.ItemId,
+            _errorMessage =
+                "Please assign categories to all new items first.";
+
+            return;
+        }
+
+
+        var expenses = _expenses
+            .Select(expense =>
+                new ExpenseFormData(
+                    ItemId: expense.ItemId!.Value,
                     Cost: expense.Cost,
-                    DateUtc: _receiptDate
-                ));
-            }
+                    DateUtc: _receiptDate))
+            .ToList();
 
 
-            await OnSubmit.InvokeAsync(payload);
-        }
-        private sealed class ExpenseVm
+        await OnSubmit.InvokeAsync(expenses);
+    }
+
+
+
+    private async Task ScanImage(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+
+        if (file.Size > MaxOriginalFileSize)
         {
-            public Guid? ItemId { get; set; }
-
-            // Used when the OCR item doesn't already exist.
-            public string ItemName { get; set; } = string.Empty;
-
-            [CurrencyAmount]
-            public decimal Cost { get; set; }
-
-            public DateTime Date { get; set; }
+            _errorMessage = "Image is too large.";
+            return;
         }
-        private string Image = string.Empty;
-        private string ErrorMessage = string.Empty;
-        protected OcrParser.ReceiptResult? ReceiptResult;
-        private const long MaxOriginalFileSize = 10 * 1024 * 1024; // 10 MB
-        private const long MaxResizedFileSize = 5 * 1024 * 1024;   // 5 MB
 
-        private static readonly HashSet<string> AllowedContentTypes =
-        [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "image/bmp"
-        ];
-        public async Task ScanImage(InputFileChangeEventArgs e)
+        _isProcessingImage = true;
+        _errorMessage = string.Empty;
+
+        try
         {
-            var file = e.File;
+            var bytes = await ResizeImageAsync(file);
 
-            // Validate content type
-            if (!AllowedContentTypes.Contains(file.ContentType))
-            {
-                ErrorMessage = "Please select a JPEG, PNG, WebP or BMP image.";
+            _image =
+                $"data:{ImageFormat};base64,{Convert.ToBase64String(bytes)}";
+
+
+            var json = await UploadImageAsync(bytes);
+
+            if (json is null)
                 return;
-            }
 
-            // Reject obviously huge files immediately
-            if (file.Size > MaxOriginalFileSize)
-            {
-                ErrorMessage = "The selected image is larger than 10 MB.";
+
+            var receipt = OcrParser.Parse(json);
+
+            if (receipt is null)
                 return;
-            }
 
-            const string outputFormat = "image/jpeg";
 
-            // Resize in the browser
-            var resizedImage = await file.RequestImageFileAsync(
-                outputFormat,
+            PopulateExpenses(receipt);
+        }
+        finally
+        {
+            _isProcessingImage = false;
+        }
+    }
+
+
+
+    private async Task<byte[]> ResizeImageAsync(IBrowserFile file)
+    {
+        var resized =
+            await file.RequestImageFileAsync(
+                ImageFormat,
                 1000,
                 1000);
 
-            await using var stream = resizedImage.OpenReadStream(MaxResizedFileSize);
-            await using var memoryStream = new MemoryStream();
 
-            await stream.CopyToAsync(memoryStream);
+        await using var stream =
+            resized.OpenReadStream(MaxResizedFileSize);
 
-            var bytes = memoryStream.ToArray();
 
-            // Preview
-            Image = $"data:{outputFormat};base64,{Convert.ToBase64String(bytes)}";
+        using var memoryStream = new MemoryStream();
 
-            // Upload
-            using var content = new MultipartFormDataContent();
+        await stream.CopyToAsync(memoryStream);
 
-            var fileContent = new ByteArrayContent(bytes);
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(outputFormat);
+        return memoryStream.ToArray();
+    }
 
-            content.Add(fileContent, "file", "image.jpg");
 
-            var response = await Http.PostAsync(
-                "https://projects.ccl97.com/paddleocr/ocr",
+
+    private async Task<JsonNode?> UploadImageAsync(byte[] bytes)
+    {
+        using var content = new MultipartFormDataContent();
+
+
+        var imageContent =
+            new ByteArrayContent(bytes);
+
+
+        imageContent.Headers.ContentType =
+            new MediaTypeHeaderValue(ImageFormat);
+
+
+        content.Add(
+            imageContent,
+            "file",
+            "image.jpg");
+
+        var response =
+            await Http.PostAsync(
+                OcrEndpoint,
                 content);
 
-            response.EnsureSuccessStatusCode();
+        response.EnsureSuccessStatusCode();
 
-            var jsonNode = await response.Content.ReadFromJsonAsync<JsonNode>();
-            if (jsonNode != null)
-            {
-                ReceiptResult = OcrParser.Parse(jsonNode);
-                if (ReceiptResult != null)
-                {
-                    _receiptDate = DateTime.Parse(ReceiptResult.Date.ToString());
-                    _expenses = ReceiptResult.Items
-                        .Select(result =>
-                        {
-                            var existingItem = Items?
-                                .FirstOrDefault(i =>
-                                    string.Equals(i.Name,
-                                                  result.Name,
-                                                  StringComparison.OrdinalIgnoreCase));
 
-                            return new ExpenseVm
-                            {
-                                ItemId = existingItem?.Id,
-                                ItemName = existingItem?.Name ?? result.Name,
-                                Cost = result.Price,
-                                Date = DateTime.Parse(ReceiptResult.Date.ToString())
-                            };
-                        })
-                        .ToList();
-                }
+        return await response.Content
+            .ReadFromJsonAsync<JsonNode>();
+    }
 
-            }
-            StateHasChanged();
-        }
-        private async Task OnCancelClick() => await OnCancel.InvokeAsync();
-        private void AddExpense()
+
+
+    private void PopulateExpenses(
+        OcrParser.ReceiptResult receipt)
+    {
+        _receiptDate =
+            DateTime.Parse(receipt.Date.ToString());
+
+
+        _expenses.Clear();
+
+
+        foreach (var receiptItem in receipt.Items)
         {
+            var existingItem =
+                FindExistingItem(receiptItem.Name);
+
+
             _expenses.Add(new ExpenseVm
             {
-                ItemName = "",
-                ItemId = null,
-                Cost = 0.01m,
-                Date = _receiptDate
+                ItemId = existingItem?.Id,
+                ItemName = existingItem?.Name ?? receiptItem.Name,
+                Cost = receiptItem.Price
             });
         }
-        private void RemoveExpense(ExpenseVm vm)
+    }
+
+
+
+    private ItemListDto? FindExistingItem(string name)
+    {
+        return Items.FirstOrDefault(item =>
+            item.Name.Equals(
+                name,
+                StringComparison.OrdinalIgnoreCase));
+    }
+
+
+
+    private void ItemNameChanged(
+        ExpenseVm expense,
+        string value)
+    {
+        expense.ItemName = value;
+
+        var existing =
+            FindExistingItem(value);
+
+        expense.ItemId = existing?.Id;
+    }
+
+
+
+    private async Task CategoryChanged(
+        ExpenseVm expense,
+        Guid? categoryId)
+    {
+        expense.CategoryId = categoryId;
+
+        await CreateItemAsync(expense);
+    }
+
+
+
+    private async Task CreateItemAsync(
+        ExpenseVm expense)
+    {
+        if (expense.ItemId.HasValue ||
+            expense.CategoryId is null ||
+            string.IsNullOrWhiteSpace(expense.ItemName))
         {
-            _expenses.Remove(vm);
+            return;
+        }
+
+
+        var existing =
+            FindExistingItem(expense.ItemName);
+
+
+        if (existing is not null)
+        {
+            expense.ItemId = existing.Id;
+            return;
+        }
+
+
+        var itemId =
+            await ItemService.CreateAsync(
+                new ItemDtoCreate(
+                    expense.ItemName.Trim(),
+                    expense.CategoryId.Value));
+
+
+        Items.Add(new ItemListDto
+        {
+            Id = itemId,
+            Name = expense.ItemName.Trim()
+        });
+
+
+        expense.ItemId = itemId;
+    }
+
+
+
+    private void AddExpense()
+    {
+        _expenses.Add(new ExpenseVm
+        {
+            Cost = 0.01m
+        });
+    }
+
+
+
+    private void RemoveExpense(ExpenseVm expense)
+    {
+        _expenses.Remove(expense);
+    }
+
+
+
+    private void OpenCategoryModal(
+        ExpenseVm expense)
+    {
+        _categoryExpense = expense;
+        _categoryModalVisible = true;
+    }
+
+
+
+    private async Task HandleCreateItemCategoryAsync(
+        ItemCategoryFormData data)
+    {
+        Saving = true;
+
+        try
+        {
+            await ItemCategoryService.CreateAsync(
+                new ItemCategoryDtoCreate(data.Name));
+
+
+            await RefreshCategoriesAsync();
+
+            _categoryModalVisible = false;
+        }
+        finally
+        {
+            Saving = false;
         }
     }
+
+
+
+    private async Task RefreshCategoriesAsync()
+    {
+        var categories =
+            await ItemCategoryService.GetAllAsync();
+
+
+        Categories =
+            categories
+                .Select(category =>
+                    new ItemCategoryListDto
+                    {
+                        Id = category.Id,
+                        Name = category.Name
+                    })
+                .OrderBy(category => category.Name)
+                .ToList();
+    }
+
+
+
+    private Task CloseCategoryModal()
+    {
+        _categoryModalVisible = false;
+        _categoryExpense = null;
+
+        return Task.CompletedTask;
+    }
+
+    private Task OnCancelClick()
+        => OnCancel.InvokeAsync();
 }

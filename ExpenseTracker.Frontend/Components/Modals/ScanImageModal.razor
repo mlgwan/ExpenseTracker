@@ -2,131 +2,220 @@
 @rendermode InteractiveServer
 @using ExpenseTracker.Shared.Dto.Item
 @using ExpenseTracker.Shared.Utils
-@inject HttpClient Http
-
+@using ExpenseTracker.Frontend.Services.Interfaces
+@inject IItemService ItemService 
+@inject IItemCategoryService ItemCategoryService 
+@inject HttpClient Http 
 @if (Visible)
 {
     <div class="modal-backdrop fade show"></div>
-    <div class="modal d-block" role="dialog" aria-modal="true">
-        <div class="modal-dialog" style="max-width:1000px;">
+
+    <div class="modal d-block"
+         role="dialog"
+         aria-modal="true">
+
+        <div class="modal-dialog"
+             style="max-width:1500px;">
+
             <div class="modal-content">
 
                 <div class="modal-header">
-                    <h5 id="@TitleId" class="modal-title">@Title</h5>
+
+                    <h5 class="modal-title">
+                        @Title
+                    </h5>
+
                     <button type="button"
                             class="btn-close"
                             aria-label="Close"
                             @onclick="OnCancelClick"
-                            disabled="@Saving"></button>
+                            disabled="@Saving">
+                    </button>
+
                 </div>
 
-                <EditForm Model="_expenses" OnValidSubmit="HandleSubmitAsync">
-                    <DataAnnotationsValidator />
 
-                    <div class="modal-body">
+                    <div>
+                        <EditForm Model="_expenses"
+                        OnValidSubmit="HandleSubmitAsync">
 
-                        <div>
-                            <div style="display:flex;">
-                                <div>
+                            <DataAnnotationsValidator />
+
+
+                            <div class="modal-body">
+
+                                <div class="d-flex gap-4">
+
                                     <div>
                                         <InputFile OnChange="ScanImage"
-                                                   accept="image/jpeg,image/png,image/webp,image/bmp" />
-                                    </div>
-                                    <div>
-                                        <img src="@Image" style="max-height:40em;" />
-                                    </div>
-                                </div>
-                                <div>
-                                    @if (_expenses.Any())
-                                    {
-                                        @foreach (var vm in _expenses)
-                                        {
-                                            <div class="row align-items-end mb-3">
+                                               accept="image/jpeg,image/png,image/webp,image/bmp" 
+                                               disabled="@_isProcessingImage" />
 
-                                                <!-- Item name -->
-                                                <div class="col-md-4">
-                                                    <label class="form-label">Item</label>
+                                        <img src="@_image"
+                                        style="max-height:40em;" />
+                                    </div>
+
+                                @if (_isProcessingImage)
+                                {
+                                    <div class="mt-3 alert alert-info">
+                                        Processing receipt...
+                                        <div class="spinner-border spinner-border-sm ms-2"
+                                             role="status">
+                                            <span class="visually-hidden">
+                                                Loading...
+                                            </span>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (_expenses.Any())
+                                {
+                                    <div class="flex-grow-1">
+
+                                        @foreach (var expense in _expenses)
+                                        {
+                                            <div class="row align-items-start mb-3">
+
+                                                <div class="col-md-5">
 
                                                     <InputText class="form-control"
-                                                               @bind-Value="vm.ItemName" />
+                                                    Value="@expense.ItemName"
+                                                    ValueChanged="@(value => ItemNameChanged(expense, value))"
+                                                    ValueExpression="@(() => expense.ItemName)" />
+
+
+                                                    @if (expense.IsExistingItem)
+                                                    {
+                                                        <span class="badge bg-success mt-1">
+                                                            Existing item
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning text-dark mt-1">
+                                                            Category required
+                                                        </span>
+
+
+                                                        <InputSelect TValue="Guid?"
+                                                        class="form-select mt-2"
+                                                        Value="@expense.CategoryId"
+                                                        ValueChanged="@(value => CategoryChanged(expense, value))"
+                                                        ValueExpression="@(() => expense.CategoryId)">
+
+                                                            <option value="">
+                                                                Select category...
+                                                            </option>
+
+                                                            @foreach (var category in Categories)
+                                                            {
+                                                                <option value="@category.Id">
+                                                                    @category.Name
+                                                                </option>
+                                                            }
+
+                                                        </InputSelect>
+
+
+                                                        <button type="button"
+                                                        class="btn btn-link btn-sm ps-0"
+                                                        @onclick="() => OpenCategoryModal(expense)">
+                                                            + New Category
+                                                        </button>
+                                                    }
+
                                                 </div>
 
-                                                <!-- Existing item -->
+
+
                                                 <div class="col-md-3">
-                                                    <label class="form-label">Existing item</label>
-
-                                                    <InputSelect class="form-select"
-                                                                 @bind-Value="vm.ItemId">
-
-                                                        <option value="">New item</option>
-
-                                                        @foreach (var item in Items)
-                                                        {
-                                                            <option value="@item.Id">@item.Name</option>
-                                                        }
-
-                                                    </InputSelect>
-                                                </div>
-
-                                                <!-- Cost -->
-                                                <div class="col-md-2">
-                                                    <label class="form-label">Cost</label>
 
                                                     <InputNumber class="form-control"
-                                                                 @bind-Value="vm.Cost"
-                                                                 step="0.01" />
+                                                    @bind-Value="expense.Cost"
+                                                    step="0.01" />
+
                                                 </div>
 
-                                                <!-- Delete -->
+
+
                                                 <div class="col-md-2">
-                                                    <button class="btn btn-outline-danger"
-                                                            type="button"
-                                                            @onclick="() => RemoveExpense(vm)">
+
+                                                    <button type="button"
+                                                    class="btn btn-outline-danger"
+                                                    @onclick="() => RemoveExpense(expense)">
                                                         Delete
                                                     </button>
+
                                                 </div>
 
                                             </div>
                                         }
 
-                                        <div class="mb-3">
-                                            <button type="button"
-                                                    class="btn btn-outline-success"
-                                                    @onclick="AddExpense">
-                                                + Add expense
-                                            </button>
-                                        </div>
 
-                                        <div class="mb-3">
-                                            <label class="form-label">Receipt Date</label>
+
+                                        <button type="button"
+                                        class="btn btn-outline-success"
+                                        @onclick="AddExpense">
+                                            + Add expense
+                                        </button>
+
+
+
+                                        <div class="mt-3">
+
+                                            <label class="form-label">
+                                                Receipt Date
+                                            </label>
 
                                             <InputDate class="form-control"
-                                                       @bind-Value="_receiptDate" />
+                                            @bind-Value="_receiptDate" />
+
                                         </div>
+
+                                    </div>
                                     }
+
                                 </div>
+
                             </div>
-                        </div>
 
-                    </div>
 
-                    <div class="modal-footer">
-                        <button type="button"
+
+                            <div class="modal-footer">
+
+                                <button type="button"
                                 class="btn btn-outline-secondary"
                                 @onclick="OnCancelClick"
                                 disabled="@Saving">
-                            Cancel
-                        </button>
+                                    Cancel
+                                </button>
 
-                        <button type="submit"
+
+                                <button type="submit"
                                 class="btn btn-primary"
                                 disabled="@Saving">
-                            @(Saving ? "Saving..." : SubmitLabel)
-                        </button>
-                    </div>
-                </EditForm>
 
+                                    @(Saving ? "Saving..." : SubmitLabel)
+
+                                </button>
+
+                            </div>
+
+                        </EditForm>
+
+
+
+                        <ItemCategoryModal Visible="@_categoryModalVisible"
+                        Saving="@Saving"
+                        Title="Create item category"
+                        SubmitLabel="Save"
+                        OnCancel="@CloseCategoryModal"
+                        OnSubmit="@HandleCreateItemCategoryAsync" />
+
+                    </div>                
             </div>
+
         </div>
+
     </div>
 }

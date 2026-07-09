@@ -476,7 +476,7 @@ public partial class Overview
         {
             Id = ic.Id,
             Name = ic.Name,
-        }).ToList();
+        }).OrderBy(ic => ic.Name).ToList();
     }
 
 }

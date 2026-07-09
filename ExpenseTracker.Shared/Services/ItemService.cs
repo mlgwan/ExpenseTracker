@@ -27,7 +27,7 @@ namespace ExpenseTracker.Frontend.Services
             return await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>($"Item/categoryId:{categoryId}");
         }
 
-        public async Task CreateAsync(ItemDtoCreate dto)
+        public async Task<Guid> CreateAsync(ItemDtoCreate dto)
         {
             var resp = await _httpClient.PostAsJsonAsync("Item", dto);
 
@@ -37,6 +37,11 @@ namespace ExpenseTracker.Frontend.Services
                 throw new HttpRequestException(
                     $"Create Item failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
             }
+
+            var createdItem =
+                await resp.Content.ReadFromJsonAsync<ItemDtoRead>();
+
+            return createdItem.Id;
         }
         public async Task UpdateAsync(ItemDtoUpdate dto)
         {
