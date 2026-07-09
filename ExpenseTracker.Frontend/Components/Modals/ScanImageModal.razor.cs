@@ -21,31 +21,38 @@ namespace ExpenseTracker.Frontend.Components
 
         // Events
         [Parameter] public EventCallback OnCancel { get; set; }
-        [Parameter] public EventCallback<ExpenseFormData> OnSubmit { get; set; }
+        [Parameter] public EventCallback<List<ExpenseFormData>> OnSubmit { get; set; }
 
         private readonly string TitleId = $"scanImageModalTitle_{Guid.NewGuid():N}";
-
-        private ExpenseVm _vm = new();
+        
+        private List<ExpenseVm> _expenses = [];
+        private DateTime _receiptDate;
         private async Task HandleSubmitAsync()
         {
-            var itemId = string.IsNullOrWhiteSpace(_vm.ItemIdString)
-                ? (Guid?)null
-                : Guid.Parse(_vm.ItemIdString);
+            var payload = new List<ExpenseFormData>();
+            foreach (var expense in _expenses)
+            {
+                // Normalize to UTC so parents get consistent data
+                payload.Add( new ExpenseFormData(
+                    ItemId: expense.ItemId,
+                    Cost: expense.Cost,
+                    DateUtc: _receiptDate
+                ));
+            }
 
-            // Normalize to UTC so parents get consistent data
-            var payload = new ExpenseFormData(
-                ItemId: itemId,
-                Cost: _vm.Cost,
-                DateUtc: _vm.Date.ToUniversalTime()
-            );
 
             await OnSubmit.InvokeAsync(payload);
         }
         private sealed class ExpenseVm
         {
-            public string? ItemIdString { get; set; }
+            public Guid? ItemId { get; set; }
+
+            // Used when the OCR item doesn't already exist.
+            public string ItemName { get; set; } = string.Empty;
+
             [CurrencyAmount]
-            public decimal Cost { get; set; } = 0.01m;
+            public decimal Cost { get; set; }
+
             public DateTime Date { get; set; }
         }
         private string Image = string.Empty;
@@ -115,9 +122,46 @@ namespace ExpenseTracker.Frontend.Components
             if (jsonNode != null)
             {
                 ReceiptResult = OcrParser.Parse(jsonNode);
+                if (ReceiptResult != null)
+                {
+                    _receiptDate = DateTime.Parse(ReceiptResult.Date.ToString());
+                    _expenses = ReceiptResult.Items
+                        .Select(result =>
+                        {
+                            var existingItem = Items?
+                                .FirstOrDefault(i =>
+                                    string.Equals(i.Name,
+                                                  result.Name,
+                                                  StringComparison.OrdinalIgnoreCase));
+
+                            return new ExpenseVm
+                            {
+                                ItemId = existingItem?.Id,
+                                ItemName = existingItem?.Name ?? result.Name,
+                                Cost = result.Price,
+                                Date = DateTime.Parse(ReceiptResult.Date.ToString())
+                            };
+                        })
+                        .ToList();
+                }
+
             }
             StateHasChanged();
         }
         private async Task OnCancelClick() => await OnCancel.InvokeAsync();
+        private void AddExpense()
+        {
+            _expenses.Add(new ExpenseVm
+            {
+                ItemName = "",
+                ItemId = null,
+                Cost = 0.01m,
+                Date = _receiptDate
+            });
+        }
+        private void RemoveExpense(ExpenseVm vm)
+        {
+            _expenses.Remove(vm);
+        }
     }
 }

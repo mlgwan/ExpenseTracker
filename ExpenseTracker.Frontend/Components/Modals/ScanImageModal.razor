@@ -8,7 +8,7 @@
 {
     <div class="modal-backdrop fade show"></div>
     <div class="modal d-block" role="dialog" aria-modal="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog" style="max-width:1000px;">
             <div class="modal-content">
 
                 <div class="modal-header">
@@ -20,29 +20,89 @@
                             disabled="@Saving"></button>
                 </div>
 
-                <EditForm Model="_vm" OnValidSubmit="HandleSubmitAsync">
+                <EditForm Model="_expenses" OnValidSubmit="HandleSubmitAsync">
                     <DataAnnotationsValidator />
 
                     <div class="modal-body">
 
                         <div>
-                            <div>
+                            <div style="display:flex;">
                                 <div>
-                                    <InputFile OnChange="ScanImage"
-                                               accept="image/jpeg,image/png,image/webp,image/bmp" />
+                                    <div>
+                                        <InputFile OnChange="ScanImage"
+                                                   accept="image/jpeg,image/png,image/webp,image/bmp" />
+                                    </div>
+                                    <div>
+                                        <img src="@Image" style="max-height:40em;" />
+                                    </div>
                                 </div>
                                 <div>
-                                    <img src="@Image" width="150" height="150" />
-                                </div>
-                                <div>
-                                    @if (ReceiptResult != null)
+                                    @if (_expenses.Any())
                                     {
-                                        @foreach (var receipt in ReceiptResult.Items)
+                                        @foreach (var vm in _expenses)
                                         {
-                                            <div>@receipt.Name</div>
-                                            <div>@receipt.Price</div>
-                                            <div>@ReceiptResult.Date</div>
+                                            <div class="row align-items-end mb-3">
+
+                                                <!-- Item name -->
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Item</label>
+
+                                                    <InputText class="form-control"
+                                                               @bind-Value="vm.ItemName" />
+                                                </div>
+
+                                                <!-- Existing item -->
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Existing item</label>
+
+                                                    <InputSelect class="form-select"
+                                                                 @bind-Value="vm.ItemId">
+
+                                                        <option value="">New item</option>
+
+                                                        @foreach (var item in Items)
+                                                        {
+                                                            <option value="@item.Id">@item.Name</option>
+                                                        }
+
+                                                    </InputSelect>
+                                                </div>
+
+                                                <!-- Cost -->
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Cost</label>
+
+                                                    <InputNumber class="form-control"
+                                                                 @bind-Value="vm.Cost"
+                                                                 step="0.01" />
+                                                </div>
+
+                                                <!-- Delete -->
+                                                <div class="col-md-2">
+                                                    <button class="btn btn-outline-danger"
+                                                            type="button"
+                                                            @onclick="() => RemoveExpense(vm)">
+                                                        Delete
+                                                    </button>
+                                                </div>
+
+                                            </div>
                                         }
+
+                                        <div class="mb-3">
+                                            <button type="button"
+                                                    class="btn btn-outline-success"
+                                                    @onclick="AddExpense">
+                                                + Add expense
+                                            </button>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Receipt Date</label>
+
+                                            <InputDate class="form-control"
+                                                       @bind-Value="_receiptDate" />
+                                        </div>
                                     }
                                 </div>
                             </div>

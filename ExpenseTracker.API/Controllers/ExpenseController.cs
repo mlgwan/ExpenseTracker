@@ -56,6 +56,54 @@ public class ExpenseController : ControllerBase
             return Problem("Failed to create expense.", statusCode: 500);
         }
     }
+
+    [HttpPost("bulk")]
+    public async Task<IActionResult> CreateBulk([FromBody] List<ExpenseDtoCreate> dtos, CancellationToken ct)
+    {
+        try
+        {
+            if (dtos.Count == 0)
+                return BadRequest("No expenses provided.");
+
+            // Validate all referenced ItemIds
+            var itemIds = dtos
+                .Where(x => x.ItemId.HasValue)
+                .Select(x => x.ItemId!.Value)
+                .Distinct()
+                .ToList();
+
+            var existingItemIds = await _dbContext.Items
+                .Where(i => itemIds.Contains(i.Id))
+                .Select(i => i.Id)
+                .ToListAsync(ct);
+
+            var missingIds = itemIds.Except(existingItemIds).ToList();
+
+            if (missingIds.Any())
+            {
+                return NotFound($"Items not found: {string.Join(", ", missingIds)}");
+            }
+
+            var entities = dtos.Select(dto => new ExpenseEntity
+            {
+                Id = Guid.NewGuid(),
+                ItemId = dto.ItemId,
+                Cost = dto.Cost,
+                Date = dto.Date.ToUtcSafe()
+            }).ToList();
+
+            _dbContext.Expenses.AddRange(entities);
+            await _dbContext.SaveChangesAsync(ct);
+
+            return Ok(entities);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to create expenses.");
+            return Problem("Failed to create expenses.", statusCode: 500);
+        }
+    }
+
     #endregion
 
     #region READ

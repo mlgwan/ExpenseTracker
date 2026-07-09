@@ -8,6 +8,7 @@ public interface IExpenseService
     Task<ExpenseDtoRead> GetById(Guid id);
 
     Task CreateAsync(ExpenseDtoCreate dto);
+    Task CreateInBulkAsync(List<ExpenseDtoCreate> dtos);
 
     Task UpdateAsync(ExpenseDtoUpdate dto);
 

@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace ExpenseTracker.Frontend.Components.Pages;
@@ -309,9 +310,32 @@ public partial class Overview
     }
     private void CloseDeleteModal() => _showDeleteModal = false;
 
-    private async Task HandleScanImageAsync()
+    private async Task HandleScanImageAsync(List<ExpenseFormData> data)
     {
+        _saving = true;
+        try
+        {
+            var dtos = new List<ExpenseDtoCreate>();
+            foreach (var expense in data)
+            {
+                var dto = new ExpenseDtoCreate(
+                    expense.ItemId,
+                    expense.Cost,
+                    expense.DateUtc // already UTC
+                );
+                dtos.Add(dto);
+            }
 
+
+            await ExpenseService.CreateInBulkAsync(dtos);
+            _expenses = (await ExpenseService.GetAllAsync()).ToList();
+            CloseScanImage();
+        }
+        finally
+        {
+            _saving = false;
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     private async Task HandleCreateExpenseAsync(ExpenseFormData data)

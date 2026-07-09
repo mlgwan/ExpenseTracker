@@ -35,6 +35,19 @@ public class ExpenseService : IExpenseService
         }
 
     }
+
+    public async Task CreateInBulkAsync(List<ExpenseDtoCreate> dtos)
+    {
+        var resp = await _httpClient.PostAsJsonAsync("Expense/bulk", dtos);
+
+        if (!resp.IsSuccessStatusCode)
+        {
+            var body = await resp.Content.ReadAsStringAsync();
+            throw new HttpRequestException(
+                $"Create expenses in bulk failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+        }
+
+    }
     public async Task UpdateAsync(ExpenseDtoUpdate dto)
     {
         var resp = await _httpClient.PutAsJsonAsync("Expense", dto);
