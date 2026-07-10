@@ -1,0 +1,15 @@
+#total {
+    display: flex;
+    justify-content: space-around;
+    margin-left: 4em;
+    margin-right: 18em;
+    margin-bottom: 2em;
+    border-top: 2px black dashed;
+    padding-top: 1em;
+}
+
+.center-holder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}

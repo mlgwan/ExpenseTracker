@@ -46,7 +46,7 @@
 
                             <div class="d-flex gap-4">
 
-                                <div style="display:flex;flex-direction:column;align-items:center;">
+                                <div class="center-holder">
                                     <InputFile OnChange="ScanImage"
                                                accept="image/jpeg,image/png,image/webp,image/bmp"
                                                disabled="@_isProcessingImage" />
@@ -72,11 +72,14 @@
                                 {
                                     <div class="flex-grow-1">
 
+                                        <div>
+                                            <label class="form-label">Expenses</label>
+                                        </div>
                                         @foreach (var expense in _expenses)
                                         {
                                             <div class="row align-items-start mb-3" style="padding:1em;">
 
-                                                <div class="col-md-5" style="display:flex;flex-direction:column;align-items:center;">
+                                                <div class="col-md-5 center-holder" style="">
 
                                                     <InputText class="form-control"
                                                                Value="@expense.ItemName"
@@ -151,14 +154,23 @@
                                             </div>
                                         }
 
+                                        <div>
+                                   
 
 
-                                        <button type="button"
-                                                class="btn btn-outline-success"
-                                                @onclick="AddExpense">
-                                            + Add expense
-                                        </button>
+                                            <div id="total">
+                                                <button type="button"
+                                                        class="btn btn-outline-success"
+                                                        @onclick="AddExpense">
+                                                    + Add expense
+                                                </button>
+                                                <div>
+                                                    <h4>Total:</h4>
+                                                    <h4>@($"{_expenses.Sum(e => e.Cost)}€")</h4>
 
+                                                </div>
+                                            </div>
+                                        </div>
 
 
                                         <div class="mt-3">
