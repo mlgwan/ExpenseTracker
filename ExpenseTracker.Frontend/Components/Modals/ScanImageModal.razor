@@ -3,9 +3,9 @@
 @using ExpenseTracker.Shared.Dto.Item
 @using ExpenseTracker.Shared.Utils
 @using ExpenseTracker.Frontend.Services.Interfaces
-@inject IItemService ItemService 
-@inject IItemCategoryService ItemCategoryService 
-@inject HttpClient Http 
+@inject IItemService ItemService
+@inject IItemCategoryService ItemCategoryService
+@inject HttpClient Http
 @if (Visible)
 {
     <div class="modal-backdrop fade show"></div>
@@ -35,25 +35,25 @@
                 </div>
 
 
-                    <div>
-                        <EditForm Model="_expenses"
-                        OnValidSubmit="HandleSubmitAsync">
+                <div>
+                    <EditForm Model="_expenses"
+                              OnValidSubmit="HandleSubmitAsync">
 
-                            <DataAnnotationsValidator />
+                        <DataAnnotationsValidator />
 
 
-                            <div class="modal-body">
+                        <div class="modal-body">
 
-                                <div class="d-flex gap-4">
+                            <div class="d-flex gap-4">
 
-                                    <div>
-                                        <InputFile OnChange="ScanImage"
-                                               accept="image/jpeg,image/png,image/webp,image/bmp" 
+                                <div style="display:flex;flex-direction:column;align-items:center;">
+                                    <InputFile OnChange="ScanImage"
+                                               accept="image/jpeg,image/png,image/webp,image/bmp"
                                                disabled="@_isProcessingImage" />
 
-                                        <img src="@_image"
-                                        style="max-height:40em;" />
-                                    </div>
+                                    <img src="@_image"
+                                         style="max-height:40em;" />
+                                </div>
 
                                 @if (_isProcessingImage)
                                 {
@@ -74,34 +74,34 @@
 
                                         @foreach (var expense in _expenses)
                                         {
-                                            <div class="row align-items-start mb-3">
+                                            <div class="row align-items-start mb-3" style="padding:1em;">
 
-                                                <div class="col-md-5">
+                                                <div class="col-md-5" style="display:flex;flex-direction:column;align-items:center;">
 
                                                     <InputText class="form-control"
-                                                    Value="@expense.ItemName"
-                                                    ValueChanged="@(value => ItemNameChanged(expense, value))"
-                                                    ValueExpression="@(() => expense.ItemName)" />
+                                                               Value="@expense.ItemName"
+                                                               ValueChanged="@(value => ItemNameChanged(expense, value))"
+                                                               ValueExpression="@(() => expense.ItemName)" />
 
 
                                                     @if (expense.IsExistingItem)
                                                     {
-                                                        <span class="badge bg-success mt-1">
+                                                        <span class="badge bg-success mt-1" style="max-width:10em;">
                                                             Existing item
                                                         </span>
                                                     }
                                                     else
                                                     {
-                                                        <span class="badge bg-warning text-dark mt-1">
+                                                        <span class="badge bg-warning text-dark mt-1" style="max-width:10em;">
                                                             Category required
                                                         </span>
 
 
                                                         <InputSelect TValue="Guid?"
-                                                        class="form-select mt-2"
-                                                        Value="@expense.CategoryId"
-                                                        ValueChanged="@(value => CategoryChanged(expense, value))"
-                                                        ValueExpression="@(() => expense.CategoryId)">
+                                                                     class="form-select mt-2"
+                                                                     Value="@expense.CategoryId"
+                                                                     ValueChanged="@(value => CategoryChanged(expense, value))"
+                                                                     ValueExpression="@(() => expense.CategoryId)">
 
                                                             <option value="">
                                                                 Select category...
@@ -118,8 +118,8 @@
 
 
                                                         <button type="button"
-                                                        class="btn btn-link btn-sm ps-0"
-                                                        @onclick="() => OpenCategoryModal(expense)">
+                                                                class="btn btn-link btn-sm ps-0"
+                                                                @onclick="() => OpenCategoryModal(expense)">
                                                             + New Category
                                                         </button>
                                                     }
@@ -131,8 +131,8 @@
                                                 <div class="col-md-3">
 
                                                     <InputNumber class="form-control"
-                                                    @bind-Value="expense.Cost"
-                                                    step="0.01" />
+                                                                 @bind-Value="expense.Cost"
+                                                                 step="0.01" />
 
                                                 </div>
 
@@ -141,8 +141,8 @@
                                                 <div class="col-md-2">
 
                                                     <button type="button"
-                                                    class="btn btn-outline-danger"
-                                                    @onclick="() => RemoveExpense(expense)">
+                                                            class="btn btn-outline-danger"
+                                                            @onclick="() => RemoveExpense(expense)">
                                                         Delete
                                                     </button>
 
@@ -154,8 +154,8 @@
 
 
                                         <button type="button"
-                                        class="btn btn-outline-success"
-                                        @onclick="AddExpense">
+                                                class="btn btn-outline-success"
+                                                @onclick="AddExpense">
                                             + Add expense
                                         </button>
 
@@ -168,51 +168,51 @@
                                             </label>
 
                                             <InputDate class="form-control"
-                                            @bind-Value="_receiptDate" />
+                                                       @bind-Value="_receiptDate" />
 
                                         </div>
 
                                     </div>
-                                    }
-
-                                </div>
+                                }
 
                             </div>
 
-
-
-                            <div class="modal-footer">
-
-                                <button type="button"
-                                class="btn btn-outline-secondary"
-                                @onclick="OnCancelClick"
-                                disabled="@Saving">
-                                    Cancel
-                                </button>
-
-
-                                <button type="submit"
-                                class="btn btn-primary"
-                                disabled="@Saving">
-
-                                    @(Saving ? "Saving..." : SubmitLabel)
-
-                                </button>
-
-                            </div>
-
-                        </EditForm>
+                        </div>
 
 
 
-                        <ItemCategoryModal Visible="@_categoryModalVisible"
-                        Saving="@Saving"
-                        Title="Create item category"
-                        SubmitLabel="Save"
-                        OnCancel="@CloseCategoryModal"
-                        OnSubmit="@HandleCreateItemCategoryAsync" />
+                        <div class="modal-footer">
 
-                    </div>                
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    @onclick="OnCancelClick"
+                                    disabled="@Saving">
+                                Cancel
+                            </button>
+
+
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    disabled="@Saving">
+
+                                @(Saving ? "Saving..." : SubmitLabel)
+
+                            </button>
+
+                        </div>
+
+                    </EditForm>
+
+
+
+                    <ItemCategoryModal Visible="@_categoryModalVisible"
+                                       Saving="@Saving"
+                                       Title="Create item category"
+                                       SubmitLabel="Save"
+                                       OnCancel="@CloseCategoryModal"
+                                       OnSubmit="@HandleCreateItemCategoryAsync" />
+
+                </div>
             </div>
 
         </div>

@@ -9,8 +9,9 @@ public class CurrencyAmountAttribute : ValidationAttribute
         {
             return new ValidationResult("Invalid currency value.");
         }
-        if (amount <= 0)
-            return new ValidationResult("Amount must be greater than 0.");
+        // Negative values should be allowed afterall, as this can embody things like price deals
+        // if (amount <= 0)
+        //    return new ValidationResult("Amount must be greater than 0.");
 
         if (decimal.Round(amount, 2) != amount)
             return new ValidationResult("Amount must be rounded to two decimal places.");

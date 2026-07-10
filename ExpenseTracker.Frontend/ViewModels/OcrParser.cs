@@ -90,7 +90,7 @@
         // Step 2: Words → Lines
         // =====================================================
 
-        public static List<OcrLine> BuildLines(IEnumerable<OcrWord> words, int verticalTolerance = 4)
+        public static List<OcrLine> BuildLines(IEnumerable<OcrWord> words, int verticalTolerance = 8)
         {
             var sorted = words
                 .OrderBy(w => w.CenterY)
@@ -192,22 +192,16 @@
             if (candidates.Count < 2)
                 return candidates;
 
-            for (int i = candidates.Count - 2; i >= 0; i--)
+            decimal runningSum = 0m;
+
+            for (int i = 0; i < candidates.Count; i++)
             {
-                var current = candidates[i];
-                var next = candidates[i + 1];
+                if (i > 0)
+                {
+                    runningSum += candidates[i - 1].Price;
+                }
 
-                // Detect SUMME + duplicate total (VISA etc.)
-                if (Math.Abs(current.Price - next.Price) > tolerance)
-                    continue;
-
-                var expectedTotal = current.Price;
-
-                var calculatedTotal = candidates
-                    .Take(i)
-                    .Sum(x => x.Price);
-
-                if (Math.Abs(calculatedTotal - expectedTotal) <= tolerance)
+                if (Math.Abs(runningSum - candidates[i].Price) <= tolerance)
                 {
                     return candidates.Take(i).ToList();
                 }
@@ -221,7 +215,8 @@
         // =====================================================
 
         private static readonly Regex PriceRegex =
-            new(@"\b(\d+[\.,]\s*\d{2})\s*\w*$", RegexOptions.Compiled);
+            new(@"(-?\d+[.,]\s*\d{2})\s*\w*$",
+                RegexOptions.Compiled);
 
         private static readonly Regex DateRegex =
             new(@"\b(\d{2}\.\d{2}\.\d{4})\b", RegexOptions.Compiled);
