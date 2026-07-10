@@ -1,78 +1,61 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using ExpenseTracker.Frontend.Components.Modals;
+using Microsoft.AspNetCore.Components;
 
 namespace ExpenseTracker.Frontend.Components
 {
-    public partial class ExpenseModal
+    public partial class ExpenseModal : ModalComponentBase
     {
-        // Visuals/UX
-        [Parameter] public bool Visible { get; set; }
-        [Parameter] public bool Saving { get; set; }
-        [Parameter] public string Title { get; set; } = "Expense";
-        [Parameter] public string SubmitLabel { get; set; } = "Save";
+        [Parameter]
+        public IEnumerable<ItemListDto>? Items { get; set; }
 
-        // Data
-        [Parameter] public IEnumerable<ItemListDto>? Items { get; set; }
-        [Parameter] public ExpenseFormData? InitialValues { get; set; }
+        [Parameter]
+        public ExpenseFormData? InitialValues { get; set; }
 
-        // Events
-        [Parameter] public EventCallback OnCancel { get; set; }
-        [Parameter] public EventCallback<ExpenseFormData> OnSubmit { get; set; }
+        [Parameter]
+        public EventCallback<ExpenseFormData> OnSubmit { get; set; }
 
-        private readonly string TitleId = $"expenseModalTitle_{Guid.NewGuid():N}";
         private ExpenseVm _vm = new();
-        private bool _initializedForSession;
 
-        protected override void OnParametersSet()
+        protected override void Initialize()
         {
-            // Reinitialize every time the modal opens
-            if (Visible && !_initializedForSession)
+            if (InitialValues is null)
             {
-                if (InitialValues is not null)
+                _vm = new ExpenseVm
                 {
-                    _vm.ItemIdString = InitialValues.ItemId?.ToString();
-                    _vm.Cost = InitialValues.Cost;
-                    // Keep the date field in local time for editing; convert to UTC on submit
-                    _vm.Date = InitialValues.DateUtc.ToLocalTime();
-                }
-                else
-                {
-                    // Default date on first open for create flow
-                    _vm = new ExpenseVm { Date = DateTime.Today };
-                }
+                    Date = DateTime.Today,
+                    Cost = 0.01m
+                };
 
-                _initializedForSession = true;
+                return;
             }
 
-            // When closing, allow re-init on next open
-            if (!Visible && _initializedForSession)
+            _vm = new ExpenseVm
             {
-                _initializedForSession = false;
-            }
+                ItemIdString = InitialValues.ItemId?.ToString(),
+                Cost = InitialValues.Cost,
+                Date = InitialValues.DateUtc.ToLocalTime()
+            };
         }
 
-        private async Task HandleSubmitAsync()
+        private Task HandleSubmitAsync()
         {
-            var itemId = string.IsNullOrWhiteSpace(_vm.ItemIdString)
-                ? (Guid?)null
+            Guid? itemId = string.IsNullOrWhiteSpace(_vm.ItemIdString)
+                ? null
                 : Guid.Parse(_vm.ItemIdString);
 
-            // Normalize to UTC so parents get consistent data
-            var payload = new ExpenseFormData(
-                ItemId: itemId,
-                Cost: _vm.Cost,
-                DateUtc: _vm.Date.ToUniversalTime()
-            );
-
-            await OnSubmit.InvokeAsync(payload);
+            return OnSubmit.InvokeAsync(new ExpenseFormData(
+                itemId,
+                _vm.Cost,
+                _vm.Date.ToUniversalTime()));
         }
-
-        private async Task OnCancelClick() => await OnCancel.InvokeAsync();
 
         private sealed class ExpenseVm
         {
             public string? ItemIdString { get; set; }
+
             [CurrencyAmount]
             public decimal Cost { get; set; } = 0.01m;
+
             public DateTime Date { get; set; }
         }
     }

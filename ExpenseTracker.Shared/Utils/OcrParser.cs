@@ -1,4 +1,4 @@
-﻿namespace ExpenseTracker.Frontend.ViewModels
+﻿namespace ExpenseTracker.Shared.Utils
 {
     using System.Globalization;
     using System.Text.Json.Nodes;

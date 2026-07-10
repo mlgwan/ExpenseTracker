@@ -28,29 +28,11 @@ public partial class ScanImageModal
     private bool _categoryModalVisible;
     private ExpenseVm? _categoryExpense;
 
-
-    [Parameter]
-    public bool Visible { get; set; }
-
-    [Parameter]
-    public bool Saving { get; set; }
-
-    [Parameter]
-    public string Title { get; set; } = "Expense";
-
-    [Parameter]
-    public string SubmitLabel { get; set; } = "Save";
-
-
     [Parameter]
     public List<ItemCategoryListDto> Categories { get; set; } = [];
 
     [Parameter]
     public List<ItemListDto> Items { get; set; } = [];
-
-
-    [Parameter]
-    public EventCallback OnCancel { get; set; }
 
     [Parameter]
     public EventCallback<List<ExpenseFormData>> OnSubmit { get; set; }
@@ -376,5 +358,5 @@ public partial class ScanImageModal
     }
 
     private Task OnCancelClick()
-        => OnCancel.InvokeAsync();
+        => CancelAsync();
 }

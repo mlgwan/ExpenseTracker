@@ -2,7 +2,8 @@
 @rendermode InteractiveServer
 @using ExpenseTracker.Shared.Dto.Item
 @using ExpenseTracker.Shared.Utils
-
+@using ExpenseTracker.Frontend.Components.Modals;
+@inherits ModalComponentBase
 @if (Visible)
 {
     <div class="modal-backdrop fade show"></div>
@@ -15,7 +16,7 @@
                     <button type="button"
                             class="btn-close"
                             aria-label="Close"
-                            @onclick="OnCancelClick"
+                            @onclick="OnCancel"
                             disabled="@Saving"></button>
                 </div>
 
@@ -60,7 +61,7 @@
                     <div class="modal-footer">
                         <button type="button"
                                 class="btn btn-outline-secondary"
-                                @onclick="OnCancelClick"
+                                @onclick="OnCancel"
                                 disabled="@Saving">
                             Cancel
                         </button>
