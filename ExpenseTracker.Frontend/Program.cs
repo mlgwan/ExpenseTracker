@@ -1,6 +1,7 @@
 using ExpenseTracker.Frontend.Components;
 using ExpenseTracker.Shared.Services;
 using ExpenseTracker.Shared.Services.Interfaces;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +45,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+
+
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto
+});
+
+app.UsePathBase("/expensetracker");
 
 app.UseStaticFiles();
 app.UseAntiforgery();
