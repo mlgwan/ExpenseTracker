@@ -24,11 +24,5 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ExpenseTracker.Shared\ExpenseTracker.Shared.csproj" />
-  </ItemGroup>
-	
-	<ItemGroup>
-		<Reference Include="JSON2CSV">
-			<HintPath>lib/JSON2CSV.Shared.dll</HintPath>	
-		</Reference>
-	</ItemGroup>			
+  </ItemGroup>			
 </Project>

@@ -1,6 +1,6 @@
 ﻿using ExpenseTracker.Shared.Dto.Expense;
 
-namespace ExpenseTracker.Frontend.ViewModels
+namespace ExpenseTracker.Shared.ViewModels
 {
     public class ExpenseDayGroup
     {

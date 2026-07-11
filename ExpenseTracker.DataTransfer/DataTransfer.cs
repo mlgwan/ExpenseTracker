@@ -1,5 +1,5 @@
 ﻿using ExpenseTracker.DataTransfer.Utils;
-using ExpenseTracker.Frontend.Services.Interfaces;
+using ExpenseTracker.Shared.Services.Interfaces;
 using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;

@@ -1,8 +1,8 @@
-﻿using ExpenseTracker.Frontend.Services.Interfaces;
+﻿using ExpenseTracker.Shared.Services.Interfaces;
 using ExpenseTracker.Shared.Dto.Item;
 using System.Net.Http.Json;
 
-namespace ExpenseTracker.Frontend.Services
+namespace ExpenseTracker.Shared.Services
 {
     public class ItemService : IItemService
     {

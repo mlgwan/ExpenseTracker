@@ -1,6 +1,6 @@
 ﻿using ExpenseTracker.Shared.Dto.Expense;
 
-namespace ExpenseTracker.Frontend.Services.Interfaces;
+namespace ExpenseTracker.Shared.Services.Interfaces;
 
 public interface IExpenseService
 {

@@ -1,9 +1,9 @@
 ﻿@namespace ExpenseTracker.Frontend.Components
 @rendermode InteractiveServer
-@using ExpenseTracker.Frontend.Services.Interfaces
+@using ExpenseTracker.Shared.Services.Interfaces
 @inject IItemService ItemService
 @inject IItemCategoryService ItemCategoryService
-@inject HttpClient Http
+@inject IOcrService OcrService
 @using ExpenseTracker.Frontend.Components.Modals;
 @inherits ModalComponentBase
 @if (Visible)

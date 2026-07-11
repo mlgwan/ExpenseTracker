@@ -1,4 +1,4 @@
-using ExpenseTracker.Frontend.ViewModels;
+using ExpenseTracker.Shared.ViewModels;
 using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
 using Microsoft.AspNetCore.Components;

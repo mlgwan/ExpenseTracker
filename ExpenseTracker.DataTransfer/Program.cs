@@ -1,7 +1,7 @@
 ﻿using ExpenseTracker.DataTransfer;
 using ExpenseTracker.DataTransfer.Utils;
-using ExpenseTracker.Frontend.Services;
-using ExpenseTracker.Frontend.Services.Interfaces;
+using ExpenseTracker.Shared.Services;
+using ExpenseTracker.Shared.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 

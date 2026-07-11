@@ -1,4 +1,4 @@
-﻿namespace ExpenseTracker.Frontend.ViewModels
+﻿namespace ExpenseTracker.Shared.ViewModels
 {
     public class ExpenseYearGroup
     {

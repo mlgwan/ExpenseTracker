@@ -1,11 +1,8 @@
-﻿using ExpenseTracker.Frontend.Services.Interfaces;
-using ExpenseTracker.Frontend.ViewModels;
-using ExpenseTracker.Shared.Dto.Item;
+﻿using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
 using ExpenseTracker.Shared.Utils;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
-using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 
@@ -13,7 +10,6 @@ namespace ExpenseTracker.Frontend.Components;
 
 public partial class ScanImageModal
 {
-    private const string OcrEndpoint = "https://projects.ccl97.com/paddleocr/ocr";
     private const string ImageFormat = "image/jpeg";
     private const long MaxOriginalFileSize = 10 * 1024 * 1024;
     private const long MaxResizedFileSize = 5 * 1024 * 1024;
@@ -163,16 +159,9 @@ public partial class ScanImageModal
             "file",
             "image.jpg");
 
-        var response =
-            await Http.PostAsync(
-                OcrEndpoint,
-                content);
+        var response = await OcrService.GetOcr(content);
 
-        response.EnsureSuccessStatusCode();
-
-
-        return await response.Content
-            .ReadFromJsonAsync<JsonNode>();
+        return response;
     }
 
 

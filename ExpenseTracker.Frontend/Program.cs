@@ -1,6 +1,6 @@
 using ExpenseTracker.Frontend.Components;
-using ExpenseTracker.Frontend.Services;
-using ExpenseTracker.Frontend.Services.Interfaces;
+using ExpenseTracker.Shared.Services;
+using ExpenseTracker.Shared.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +20,18 @@ builder.Services.AddHttpClient("ApiClient", client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 });
+
+var ocrEndpoint = Environment.GetEnvironmentVariable("OcrEndpoint")
+    ?? builder.Configuration["OcrEndpoint"]
+    ?? throw new InvalidOperationException("OcrEndpoint must be configured");
+
+builder.Services.AddScoped<IOcrService, OcrService>();
+
+builder.Services.AddHttpClient("OcrEndpoint", client =>
+{
+    client.BaseAddress = new Uri(ocrEndpoint);
+});
+
 
 var app = builder.Build();
 

@@ -1,7 +1,7 @@
 ﻿using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
 
-namespace ExpenseTracker.Frontend.ViewModels
+namespace ExpenseTracker.Shared.ViewModels
 {
     public class ItemCategoryGroup
     {

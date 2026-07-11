@@ -1,10 +1,10 @@
-﻿using ExpenseTracker.Frontend.Services.Interfaces;
+﻿using ExpenseTracker.Shared.Services.Interfaces;
 using ExpenseTracker.Shared.Dto.ItemCategory;
 using System.Net;
 using System.Net.Http.Json;
 using System.Xml.Linq;
 
-namespace ExpenseTracker.Frontend.Services
+namespace ExpenseTracker.Shared.Services
 {
     public class ItemCategoryService : IItemCategoryService
     {

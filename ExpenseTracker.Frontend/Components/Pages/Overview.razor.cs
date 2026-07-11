@@ -1,13 +1,9 @@
-﻿using ExpenseTracker.Frontend.ViewModels;
+﻿using ExpenseTracker.Shared.ViewModels;
 using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
 using Microsoft.JSInterop;
-using System.Globalization;
-using System.Linq;
 using System.Text;
-using System.Xml.Linq;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace ExpenseTracker.Frontend.Components.Pages;
