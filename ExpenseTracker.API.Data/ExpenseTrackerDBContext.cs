@@ -8,5 +8,7 @@ public class ExpenseTrackerDBContext(DbContextOptions<ExpenseTrackerDBContext> o
     public DbSet<ExpenseEntity> Expenses { get; set; }
     public DbSet<ItemEntity> Items { get; set; }
     public DbSet<ItemCategoryEntity> ItemCategories { get; set; }
+    public DbSet<VendorEntity> Vendors { get; set; }
+    public DbSet<AddressEntity> Addresses { get; set; }
 
 }

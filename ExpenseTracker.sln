@@ -14,6 +14,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.Shared", "Ex
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.DataTransfer", "ExpenseTracker.DataTransfer\ExpenseTracker.DataTransfer.csproj", "{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.API.Data", "ExpenseTracker.API.Data\ExpenseTracker.API.Data.csproj", "{70810A88-A19B-4D1E-837C-9DF6D96971B8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.API.Migrations.Sqlite", "ExpenseTracker.API.Migrations.Sqlite\ExpenseTracker.API.Migrations.Sqlite.csproj", "{E57DD6E5-2094-4B3B-913B-397ACDA13DDA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.API.Migrations.SqlServer", "ExpenseTracker.API.Migrations.SqlServer\ExpenseTracker.API.Migrations.SqlServer.csproj", "{B5ACFCA6-7B06-49B6-A117-BA23F79DD0A5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.API.Migrations.Postgres", "ExpenseTracker.API.Migrations.Postgres\ExpenseTracker.API.Migrations.Postgres.csproj", "{0BCC5D74-EAD2-4F1B-82E6-B021296B87B6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,6 +44,22 @@ Global
 		{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{27D5B2A9-E365-45EC-9ED4-CD15820AE41D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70810A88-A19B-4D1E-837C-9DF6D96971B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70810A88-A19B-4D1E-837C-9DF6D96971B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70810A88-A19B-4D1E-837C-9DF6D96971B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70810A88-A19B-4D1E-837C-9DF6D96971B8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E57DD6E5-2094-4B3B-913B-397ACDA13DDA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E57DD6E5-2094-4B3B-913B-397ACDA13DDA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E57DD6E5-2094-4B3B-913B-397ACDA13DDA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E57DD6E5-2094-4B3B-913B-397ACDA13DDA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B5ACFCA6-7B06-49B6-A117-BA23F79DD0A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B5ACFCA6-7B06-49B6-A117-BA23F79DD0A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B5ACFCA6-7B06-49B6-A117-BA23F79DD0A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B5ACFCA6-7B06-49B6-A117-BA23F79DD0A5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0BCC5D74-EAD2-4F1B-82E6-B021296B87B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0BCC5D74-EAD2-4F1B-82E6-B021296B87B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0BCC5D74-EAD2-4F1B-82E6-B021296B87B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0BCC5D74-EAD2-4F1B-82E6-B021296B87B6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

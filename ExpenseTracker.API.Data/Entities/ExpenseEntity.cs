@@ -9,4 +9,6 @@ public class ExpenseEntity
     public ItemEntity? Item { get; set; }
     public decimal Cost { get; set; }
     public DateTime Date { get; set; }
+    public Guid? VendorId { get; set; }
+    public VendorEntity? Vendor { get; set; }
 }

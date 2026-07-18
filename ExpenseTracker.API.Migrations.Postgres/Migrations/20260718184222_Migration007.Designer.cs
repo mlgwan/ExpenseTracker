@@ -3,24 +3,66 @@ using System;
 using ExpenseTracker.API;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace ExpenseTracker.API.Migrations
+namespace ExpenseTracker.API.Migrations.Postgres
 {
     [DbContext(typeof(ExpenseTrackerDBContext))]
-    partial class ExpenseTrackerDBContextModelSnapshot : ModelSnapshot
+    [Migration("20260718184222_Migration007")]
+    partial class Migration007
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.8")
+                .HasAnnotation("ProductVersion", "9.0.18")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("ExpenseTracker.API.Entities.AddressEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PostalCode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Province")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("StreetName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("StreetNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Town")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("VendorId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VendorId")
+                        .IsUnique();
+
+                    b.ToTable("Addresses");
+                });
 
             modelBuilder.Entity("ExpenseTracker.API.Entities.ExpenseEntity", b =>
                 {
@@ -37,9 +79,14 @@ namespace ExpenseTracker.API.Migrations
                     b.Property<Guid?>("ItemId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("VendorId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ItemId");
+
+                    b.HasIndex("VendorId");
 
                     b.ToTable("Expenses");
                 });
@@ -79,13 +126,45 @@ namespace ExpenseTracker.API.Migrations
                     b.ToTable("Items");
                 });
 
+            modelBuilder.Entity("ExpenseTracker.API.Entities.VendorEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vendors");
+                });
+
+            modelBuilder.Entity("ExpenseTracker.API.Entities.AddressEntity", b =>
+                {
+                    b.HasOne("ExpenseTracker.API.Entities.VendorEntity", "Vendor")
+                        .WithOne("Address")
+                        .HasForeignKey("ExpenseTracker.API.Entities.AddressEntity", "VendorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vendor");
+                });
+
             modelBuilder.Entity("ExpenseTracker.API.Entities.ExpenseEntity", b =>
                 {
                     b.HasOne("ExpenseTracker.API.Entities.ItemEntity", "Item")
                         .WithMany()
                         .HasForeignKey("ItemId");
 
+                    b.HasOne("ExpenseTracker.API.Entities.VendorEntity", "Vendor")
+                        .WithMany("Expenses")
+                        .HasForeignKey("VendorId");
+
                     b.Navigation("Item");
+
+                    b.Navigation("Vendor");
                 });
 
             modelBuilder.Entity("ExpenseTracker.API.Entities.ItemEntity", b =>
@@ -102,6 +181,14 @@ namespace ExpenseTracker.API.Migrations
             modelBuilder.Entity("ExpenseTracker.API.Entities.ItemCategoryEntity", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("ExpenseTracker.API.Entities.VendorEntity", b =>
+                {
+                    b.Navigation("Address")
+                        .IsRequired();
+
+                    b.Navigation("Expenses");
                 });
 #pragma warning restore 612, 618
         }

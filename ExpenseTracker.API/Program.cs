@@ -10,14 +10,41 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var provider =
+    builder.Configuration["provider"] // for the migration scrpt Add-Migration.ps1
+    ?? builder.Configuration["DatabaseProvider"] 
+    ?? throw new InvalidOperationException("DatabaseProvider must be configured");
 var connectionString =
-    Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    Environment.GetEnvironmentVariable($"ConnectionStrings__Default{provider}Connection")
+    ?? builder.Configuration.GetConnectionString($"Default{provider}Connection")
     ?? throw new InvalidOperationException("DefaultConnection must be configured");
 
 builder.Services.AddDbContext<ExpenseTrackerDBContext>(options =>
 {
-    options.UseNpgsql(connectionString);
+    switch (provider)
+    {
+
+        case "Postgres":
+            options.UseNpgsql(
+            connectionString,
+            x => x.MigrationsAssembly("ExpenseTracker.API.Migrations.Postgres"));
+            break;
+
+        case "SqlServer":
+            options.UseSqlServer(
+                connectionString,
+                x => x.MigrationsAssembly("ExpenseTracker.API.Migrations.SqlServer"));
+            break;
+
+        case "Sqlite":
+            options.UseSqlite(
+                connectionString,
+                x => x.MigrationsAssembly("ExpenseTracker.API.Migrations.Sqlite"));
+            break;
+
+        default:
+            throw new InvalidOperationException("Unknown database provider.");
+    }
 });
 
 
