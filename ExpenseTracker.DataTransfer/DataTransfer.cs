@@ -39,10 +39,7 @@ namespace ExpenseTracker.DataTransfer
                     if (!categoriesDatabase.Any(category => category.Name == excelExpense.Category))
                     {
                         await _categoryService.CreateAsync(new ItemCategoryDtoCreate(excelExpense.Category));
-                        categoriesDatabase.Add(new ItemCategoryDtoRead(
-                            Id: new Guid(), // Since we don't really use this GUID we can save an API call here
-                            Name: excelExpense.Item
-                        )); 
+                        categoriesDatabase = await _categoryService.GetAllAsync() as List<ItemCategoryDtoRead> ?? [];
                     }
 
                     // Add missing Items

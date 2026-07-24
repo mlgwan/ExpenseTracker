@@ -50,8 +50,4 @@ h1:focus {
     border-color: #929292;
 }
 
-.overview-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
+

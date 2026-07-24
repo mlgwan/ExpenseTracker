@@ -159,7 +159,7 @@ public partial class ScanImageModal
             "file",
             "image.jpg");
 
-        var response = await OcrService.GetOcr(content);
+        var response = await OcrService.GetOcrAsync(content);
 
         return response;
     }

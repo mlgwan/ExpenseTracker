@@ -9,6 +9,6 @@ namespace ExpenseTracker.Shared.Services.Interfaces
 {
     public interface IOcrService
     {
-        Task<JsonNode> GetOcr(MultipartFormDataContent? image);
+        Task<JsonNode> GetOcrAsync(MultipartFormDataContent? image);
     }
 }

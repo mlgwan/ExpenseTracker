@@ -14,17 +14,43 @@ namespace ExpenseTracker.Shared.Services
         }
         public async Task<IEnumerable<ItemDtoRead>> GetAllAsync()
         {
-            return await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>("Item");
+            var response = await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>("Item");
+
+            if (response != null)
+            {
+                return response;
+            }
+            else
+            {
+                throw new DataMisalignedException($"Model {nameof(ItemDtoRead)} did not match what the API returns in Method {nameof(GetAllAsync)}.");
+            }
         }
 
-        public async Task<ItemDtoRead> GetById(Guid id)
+        public async Task<ItemDtoRead> GetByIdAsync(Guid id)
         {
-            return await _httpClient.GetFromJsonAsync<ItemDtoRead>($"Item/{id}");
+            var response = await _httpClient.GetFromJsonAsync<ItemDtoRead>($"Item/{id}");
+
+            if (response != null)
+            {
+                return response;
+            }
+            else
+            {
+                throw new DataMisalignedException($"Model {nameof(ItemDtoRead)} did not match what the API returns in Method {nameof(GetByIdAsync)}.");
+            }
         }
 
         public async Task<IEnumerable<ItemDtoRead>> GetByCategoryIdAsync(Guid categoryId)
         {
-            return await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>($"Item/categoryId:{categoryId}");
+            var response = await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>($"Item/categoryId:{categoryId}");
+            if (response != null)
+            {
+                return response;
+            }
+            else
+            {
+                throw new DataMisalignedException($"Model {nameof(ItemDtoRead)} did not match what the API returns in Method {nameof(GetByCategoryIdAsync)}.");
+            }
         }
 
         public async Task<Guid> CreateAsync(ItemDtoCreate dto)
@@ -40,6 +66,11 @@ namespace ExpenseTracker.Shared.Services
 
             var createdItem =
                 await resp.Content.ReadFromJsonAsync<ItemDtoRead>();
+
+            if (createdItem == null)
+            {
+                throw new DataMisalignedException($"Model {nameof(ItemDtoRead)} did not match what the API returns.");
+            }
 
             return createdItem.Id;
         }

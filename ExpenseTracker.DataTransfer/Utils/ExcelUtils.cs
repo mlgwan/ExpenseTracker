@@ -52,12 +52,12 @@ namespace ExpenseTracker.DataTransfer.Utils
         public static List<Cell> GetCellsByRange(SheetData sheetData, string columnLetter, CustomRange<int> range)
         {
             var cells = sheetData.Elements<Row>()
-            .Where(r => r.RowIndex >= range.Minimum && r.RowIndex <= range.Maximum)
+            .Where(r => (r.RowIndex ?? 0) >= range.Minimum && (r.RowIndex ?? 0) <= range.Maximum)
             .SelectMany(r => r.Elements<Cell>())
             .Where(c =>
             {
-                var reference = c.CellReference.Value; // e.g. "C18"
-                var column = new string(reference.TakeWhile(char.IsLetter).ToArray());
+                var reference = c.CellReference!.Value; // e.g. "C18"
+                var column = new string(reference!.TakeWhile(char.IsLetter).ToArray());
                 return column == columnLetter;
             })
             .ToList();

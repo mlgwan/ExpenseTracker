@@ -20,13 +20,20 @@ namespace ExpenseTracker.Shared.Services
         {
             _httpClient = factory.CreateClient("OcrEndpoint");
         }
-        public async Task<JsonNode> GetOcr(MultipartFormDataContent? image)
+        public async Task<JsonNode> GetOcrAsync(MultipartFormDataContent? image)
         {
             var response = await _httpClient.PostAsync( _httpClient.BaseAddress, image);
 
             response.EnsureSuccessStatusCode();
 
-            return await response.Content.ReadFromJsonAsync<JsonNode>();
+            var jsonNodes = await response.Content.ReadFromJsonAsync<JsonNode>();
+            if (jsonNodes != null) {
+                return jsonNodes;
+            }
+            else
+            {
+                throw new DataMisalignedException("OCR data could not be parsed to JsonNode");
+            }
         }
     }
 }

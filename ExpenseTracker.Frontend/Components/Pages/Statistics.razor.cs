@@ -25,8 +25,8 @@ namespace ExpenseTracker.Frontend.Components.Pages
 
         private int Index = -1; //default value cannot be 0 -> first selectedindex is 0.
 
-        decimal totalExpenseSum = 0;
-        decimal[] data = {  };
+        double totalExpenseSum = 0;
+        double[] data = {  };
         string[] labels = {  };
 
 
@@ -65,7 +65,7 @@ namespace ExpenseTracker.Frontend.Components.Pages
                                                                 Total = jdg.Sum(j => j.Cost)
                                                             }).ToList();
 
-                    data = expensesByItemCategory.Select(ec => ec.Total).ToArray();
+                    data = expensesByItemCategory.Select(ec => (double)(ec.Total)).ToArray();
                     totalExpenseSum = data.Sum();
                     labels = expensesByItemCategory.Select(ec => ec.ItemCategoryName).ToArray();
                 }

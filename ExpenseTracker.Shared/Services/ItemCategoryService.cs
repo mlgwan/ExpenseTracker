@@ -1,5 +1,6 @@
-﻿using ExpenseTracker.Shared.Services.Interfaces;
+﻿using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
+using ExpenseTracker.Shared.Services.Interfaces;
 using System.Net;
 using System.Net.Http.Json;
 using System.Xml.Linq;
@@ -16,10 +17,19 @@ namespace ExpenseTracker.Shared.Services
         }
         public async Task<IEnumerable<ItemCategoryDtoRead>> GetAllAsync()
         {
-            return await _httpClient.GetFromJsonAsync<IEnumerable<ItemCategoryDtoRead>>("ItemCategory");
+            var response = await _httpClient.GetFromJsonAsync<IEnumerable<ItemCategoryDtoRead>>("ItemCategory");
+
+            if (response != null)
+            {
+                return response;
+            }
+            else
+            {
+                throw new DataMisalignedException($"Model {nameof(ItemCategoryDtoRead)} did not match what the API returns in Method {nameof(GetAllAsync)}.");
+            }
         }
 
-        public async Task<ItemCategoryDtoRead?> GetById(Guid id)
+        public async Task<ItemCategoryDtoRead?> GetByIdAsync(Guid id)
         {
             var response = await _httpClient.GetAsync($"ItemCategory/id/{id}");
 
@@ -30,7 +40,7 @@ namespace ExpenseTracker.Shared.Services
 
             return await response.Content.ReadFromJsonAsync<ItemCategoryDtoRead>();
         }
-        public async Task<ItemCategoryDtoRead?> GetByName(string name)
+        public async Task<ItemCategoryDtoRead?> GetByNameAsync(string name)
         {
             var response = await _httpClient.GetAsync($"ItemCategory/name/{name}");
 

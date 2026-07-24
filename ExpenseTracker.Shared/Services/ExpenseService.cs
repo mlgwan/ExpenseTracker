@@ -1,5 +1,6 @@
-﻿using ExpenseTracker.Shared.Services.Interfaces;
-using ExpenseTracker.Shared.Dto.Expense;
+﻿using ExpenseTracker.Shared.Dto.Expense;
+using ExpenseTracker.Shared.Dto.Item;
+using ExpenseTracker.Shared.Services.Interfaces;
 using System.Net.Http.Json;
 
 namespace ExpenseTracker.Shared.Services;
@@ -15,12 +16,28 @@ public class ExpenseService : IExpenseService
 
     public async Task<IEnumerable<ExpenseDtoRead>> GetAllAsync()
     {
-        return await _httpClient.GetFromJsonAsync<IEnumerable<ExpenseDtoRead>>("Expense");
+        var response = await _httpClient.GetFromJsonAsync<IEnumerable<ExpenseDtoRead>>("Expense");
+        if (response != null)
+        {
+            return response;
+        }
+        else
+        {
+            throw new DataMisalignedException($"Model {nameof(ExpenseDtoRead)} did not match what the API returns in Method {nameof(GetAllAsync)}.");
+        }
     }
 
-    public async Task<ExpenseDtoRead> GetById(Guid id)
+    public async Task<ExpenseDtoRead> GetByIdAsync(Guid id)
     {
-        return await _httpClient.GetFromJsonAsync<ExpenseDtoRead>($"Expense/{id}");
+        var response = await _httpClient.GetFromJsonAsync<ExpenseDtoRead>($"Expense/{id}");
+        if (response != null)
+        {
+            return response;
+        }
+        else
+        {
+            throw new DataMisalignedException($"Model {nameof(ExpenseDtoRead)} did not match what the API returns in Method {nameof(GetByIdAsync)}.");
+        }
     }
 
     public async Task CreateAsync(ExpenseDtoCreate dto)

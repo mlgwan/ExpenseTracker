@@ -33,7 +33,8 @@ public class ItemController : ControllerBase
         {
             Id = Guid.NewGuid(),
             Name = dto.Name,
-            ItemCategoryId = dto.ItemCategoryId
+            ItemCategoryId = dto.ItemCategoryId,
+            
         };
 
         _dbContext.Items.Add(item);
@@ -53,7 +54,8 @@ public class ItemController : ControllerBase
                 i.Id,
                 i.Name,
                 i.ItemCategoryId,
-                i.ItemCategory != null ? i.ItemCategory.Name : null))
+                (i.ItemCategory != null) ? i.ItemCategory.Name : "")
+            )
             .ToListAsync(ct);
 
         return Ok(data);
@@ -69,7 +71,8 @@ public class ItemController : ControllerBase
                 i.Id,
                 i.Name,
                 i.ItemCategoryId,
-                i.ItemCategory != null ? i.ItemCategory.Name : null))
+                (i.ItemCategory != null) ? i.ItemCategory.Name : "")
+            )
                     .FirstOrDefaultAsync(ct);
 
         if (item is null)

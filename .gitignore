@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 /ExpenseTracker.API/appsettings.json
 /ExpenseTracker.API/appsettings.Development.json
+/ExpenseTracker.API/expenseTracker.db
