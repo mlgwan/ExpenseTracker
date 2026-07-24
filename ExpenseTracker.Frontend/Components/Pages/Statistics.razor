@@ -1,23 +1,20 @@
 ﻿@page "/statistics"
+@using ExpenseTracker.Shared.Services.Interfaces
+@inject IExpenseService ExpenseService
+@inject IItemService ItemService
+@inject IItemCategoryService ItemCategoryService
 @rendermode InteractiveServer
 
 <h3>Statistics</h3>
-@* Required *@
-<MudThemeProvider />
-<MudPopoverProvider />
-
-@* Needed for dialogs *@
-<MudDialogProvider />
-
-@* Needed for snackbars *@
-<MudSnackbarProvider />
 
 <MudPaper Class="pa-4">
-    <MudChart ChartType="ChartType.Pie" ChartSeries="@data.AsChartDataSet()" @bind-SelectedIndex="Index" ChartLabels="@labels" Width="100%" Height="300px" />
+    <MudText>Total Expenses by Item Category: <b>@((totalExpenseSum).ToString("C2"))</b></MudText>
+    <MudChart
+        ChartType="ChartType.Pie" 
+        ChartSeries="@data.AsChartDataSet()" 
+        @bind-SelectedIndex="Index" 
+        ChartLabels="@labels" 
+        ChartOptions="@options"
+        Width="100%" 
+        Height="50em" />
 </MudPaper>
-<MudPaper Class="pa-4 mt-2 d-flex justify-center">
-    <MudButton OnClick="AddDataSize" Variant="Variant.Filled" Color="Color.Primary">Add</MudButton>
-    <MudButton @onclick="RandomizeData" Variant="Variant.Filled" Class="mx-4">Randomize</MudButton>
-    <MudButton OnClick="RemoveDataSize" Variant="Variant.Filled" Color="Color.Secondary">Remove</MudButton>
-</MudPaper>
-<MudText Typo="Typo.h6">Selected portion of the chart: @Index</MudText>
