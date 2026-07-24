@@ -2,6 +2,7 @@ using ExpenseTracker.Frontend.Components;
 using ExpenseTracker.Shared.Services;
 using ExpenseTracker.Shared.Services.Interfaces;
 using Microsoft.AspNetCore.HttpOverrides;
+using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +34,7 @@ builder.Services.AddHttpClient("OcrEndpoint", client =>
     client.BaseAddress = new Uri(ocrEndpoint);
 });
 
+builder.Services.AddMudServices();
 
 var app = builder.Build();
 
