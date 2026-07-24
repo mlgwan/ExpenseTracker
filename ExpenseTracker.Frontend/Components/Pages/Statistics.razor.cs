@@ -1,9 +1,7 @@
 using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Dto.ItemCategory;
-using ExpenseTracker.Shared.Services;
 using MudBlazor;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ExpenseTracker.Frontend.Components.Pages
 {
@@ -26,8 +24,8 @@ namespace ExpenseTracker.Frontend.Components.Pages
         private int Index = -1; //default value cannot be 0 -> first selectedindex is 0.
 
         double totalExpenseSum = 0;
-        double[] data = {  };
-        string[] labels = {  };
+        double[] data = { 100 };
+        string[] labels = { "Loading..." };
 
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -79,20 +77,6 @@ namespace ExpenseTracker.Frontend.Components.Pages
                     StateHasChanged();
                 }
             }
-
-        }
-        void RandomizeData()
-        {
-            StateHasChanged();
-        }
-
-        void AddDataSize()
-        {
-
-        }
-
-        void RemoveDataSize()
-        {
 
         }
     }

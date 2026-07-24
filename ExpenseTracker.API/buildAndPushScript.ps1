@@ -1,0 +1,2 @@
+docker buildx build --no-cache --platform linux/arm64 -t mlgwan/expensetracker.api:arm64-latest --push -f .\ExpenseTracker.API\Dockerfile .
+docker buildx build --no-cache --platform linux/arm64 -t mlgwan/expensetracker.app:arm64-latest --push -f .\ExpenseTracker.Frontend\Dockerfile .

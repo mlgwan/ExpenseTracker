@@ -10,7 +10,7 @@
 @inject IJSRuntime JS
 @rendermode InteractiveServer
 
-<h3>Overview</h3>
+<h2>Overview</h2>
 
 @if (!string.IsNullOrWhiteSpace(_error))
 {
@@ -18,7 +18,7 @@
 }
 <div class="overview-expenses">
     <div class="overview-expense-header">
-        <h5>Expenses</h5>
+        <h3>Expenses</h3>
         <div class="overview-header-group">
             <label>Create new Expense:</label>
             <button class="btn btn-outline-success mb-3"
@@ -74,7 +74,7 @@ else if (!_loading && string.IsNullOrWhiteSpace(_error))
 }
 
 <div class="overview-expense-header">
-    <h5>Items</h5>
+    <h3>Items</h3>
     <div class="overview-header-group">
         <label>Create new Category:</label>
         <button class="btn btn-outline-success"

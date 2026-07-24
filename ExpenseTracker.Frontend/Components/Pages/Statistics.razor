@@ -11,7 +11,7 @@
     <MudText>Total Expenses by Item Category: <b>@((totalExpenseSum).ToString("C2"))</b></MudText>
     <MudChart
         ChartType="ChartType.Pie" 
-        ChartSeries="@data.AsChartDataSet()" 
+        ChartSeries="@(data.AsChartDataSet<double>())" 
         @bind-SelectedIndex="Index" 
         ChartLabels="@labels" 
         ChartOptions="@options"
