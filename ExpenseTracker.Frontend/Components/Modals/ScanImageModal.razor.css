@@ -1,3 +1,19 @@
+.form-label {
+    margin-top: 2em;
+}
+
+.modal-body{
+    display: flex;
+    flex-direction: column;
+}
+
+@media screen and (min-width: 768px) {
+    .modal-body {
+        display: flex;
+        flex-direction: row;        
+    }
+}
+
 #total {
     display: flex;
     justify-content: space-around;
@@ -6,10 +22,38 @@
     margin-bottom: 2em;
     border-top: 2px black dashed;
     padding-top: 1em;
+    width: 70%;
+}
+
+.expense-holder {
+    width: 100%;   
 }
 
 .center-holder {
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.image-display {
+    display: none;
+}
+
+@media screen and (min-width: 768px) {
+    .image-display {
+        display: flex;
+        max-height: 40em;
+    }
+}
+
+.image-holder {
+    display: none;
+}
+
+@media screen and (min-width: 768px) {
+    .image-holder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 }

@@ -170,7 +170,9 @@ public partial class ScanImageModal
         OcrParser.ReceiptResult receipt)
     {
         _receiptDate =
-            DateTime.Parse(receipt.Date.ToString());
+        (receipt.Date != null) ?
+            DateTime.Parse(receipt.Date.ToString()) :
+            new DateTime();
 
 
         _expenses.Clear();
