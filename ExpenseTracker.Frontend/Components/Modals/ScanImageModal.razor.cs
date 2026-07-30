@@ -22,7 +22,6 @@ public partial class ScanImageModal
     private string _errorMessage = string.Empty;
 
     private bool _categoryModalVisible;
-    private ExpenseVm? _categoryExpense;
 
     [Parameter]
     public List<ItemCategoryListDto> Categories { get; set; } = [];
@@ -34,7 +33,6 @@ public partial class ScanImageModal
     public EventCallback<List<ExpenseFormData>> OnSubmit { get; set; }
 
     private bool _isProcessingImage = false;
-
     private sealed class ExpenseVm
     {
         public Guid? ItemId { get; set; }
@@ -48,19 +46,13 @@ public partial class ScanImageModal
         [CurrencyAmount]
         public decimal Cost { get; set; }
     }
-
-
-
     private async Task HandleSubmitAsync()
     {
         if (_expenses.Any(x => x.ItemId is null))
         {
-            _errorMessage =
-                "Please assign categories to all new items first.";
-
+            _errorMessage = "Please assign categories to all new items first.";
             return;
         }
-
 
         var expenses = _expenses
             .Select(expense =>
@@ -70,12 +62,8 @@ public partial class ScanImageModal
                     DateUtc: _receiptDate))
             .ToList();
 
-
         await OnSubmit.InvokeAsync(expenses);
     }
-
-
-
     private async Task ScanImage(InputFileChangeEventArgs e)
     {
         var file = e.File;
@@ -102,10 +90,10 @@ public partial class ScanImageModal
             if (json is null)
                 return;
 
-
+            
             var receipt = OcrParser.Parse(json);
 
-            if (receipt is null)
+            if (receipt is null || receipt.Items.Count == 0)
                 return;
 
 
@@ -116,9 +104,6 @@ public partial class ScanImageModal
             _isProcessingImage = false;
         }
     }
-
-
-
     private async Task<byte[]> ResizeImageAsync(IBrowserFile file)
     {
         var resized =
@@ -127,10 +112,7 @@ public partial class ScanImageModal
                 1000,
                 1000);
 
-
-        await using var stream =
-            resized.OpenReadStream(MaxResizedFileSize);
-
+        await using var stream = resized.OpenReadStream(MaxResizedFileSize);
 
         using var memoryStream = new MemoryStream();
 
@@ -139,20 +121,13 @@ public partial class ScanImageModal
         return memoryStream.ToArray();
     }
 
-
-
     private async Task<JsonNode?> UploadImageAsync(byte[] bytes)
     {
         using var content = new MultipartFormDataContent();
 
+        var imageContent = new ByteArrayContent(bytes);
 
-        var imageContent =
-            new ByteArrayContent(bytes);
-
-
-        imageContent.Headers.ContentType =
-            new MediaTypeHeaderValue(ImageFormat);
-
+        imageContent.Headers.ContentType = new MediaTypeHeaderValue(ImageFormat);
 
         content.Add(
             imageContent,
@@ -163,9 +138,6 @@ public partial class ScanImageModal
 
         return response;
     }
-
-
-
     private void PopulateExpenses(
         OcrParser.ReceiptResult receipt)
     {
@@ -174,9 +146,7 @@ public partial class ScanImageModal
             DateTime.Parse(receipt.Date.ToString()) :
             new DateTime();
 
-
         _expenses.Clear();
-
 
         foreach (var receiptItem in receipt.Items)
         {
@@ -192,9 +162,6 @@ public partial class ScanImageModal
             });
         }
     }
-
-
-
     private ItemListDto? FindExistingItem(string name)
     {
         return Items.FirstOrDefault(item =>
@@ -202,23 +169,16 @@ public partial class ScanImageModal
                 name,
                 StringComparison.OrdinalIgnoreCase));
     }
-
-
-
     private void ItemNameChanged(
         ExpenseVm expense,
         string value)
     {
         expense.ItemName = value;
 
-        var existing =
-            FindExistingItem(value);
+        var existing = FindExistingItem(value);
 
         expense.ItemId = existing?.Id;
     }
-
-
-
     private async Task CategoryChanged(
         ExpenseVm expense,
         Guid? categoryId)
@@ -227,9 +187,6 @@ public partial class ScanImageModal
 
         await CreateItemAsync(expense);
     }
-
-
-
     private async Task CreateItemAsync(
         ExpenseVm expense)
     {
@@ -240,37 +197,24 @@ public partial class ScanImageModal
             return;
         }
 
-
-        var existing =
-            FindExistingItem(expense.ItemName);
-
+        var existing = FindExistingItem(expense.ItemName);
 
         if (existing is not null)
         {
             expense.ItemId = existing.Id;
             return;
         }
-
-
-        var itemId =
-            await ItemService.CreateAsync(
+        var itemId = await ItemService.CreateAsync(
                 new ItemDtoCreate(
                     expense.ItemName.Trim(),
                     expense.CategoryId.Value));
-
-
         Items.Add(new ItemListDto
         {
             Id = itemId,
             Name = expense.ItemName.Trim()
         });
-
-
         expense.ItemId = itemId;
     }
-
-
-
     private void AddExpense()
     {
         _expenses.Add(new ExpenseVm
@@ -279,29 +223,21 @@ public partial class ScanImageModal
         });
     }
 
-
-
     private void RemoveExpense(ExpenseVm expense)
     {
         _expenses.Remove(expense);
     }
 
-
-
     private void OpenCategoryModal(
         ExpenseVm expense)
     {
-        _categoryExpense = expense;
         _categoryModalVisible = true;
     }
-
-
 
     private async Task HandleCreateItemCategoryAsync(
         ItemCategoryFormData data)
     {
         Saving = true;
-
         try
         {
             await ItemCategoryService.CreateAsync(
@@ -317,15 +253,10 @@ public partial class ScanImageModal
             Saving = false;
         }
     }
-
-
-
     private async Task RefreshCategoriesAsync()
     {
         var categories =
             await ItemCategoryService.GetAllAsync();
-
-
         Categories =
             categories
                 .Select(category =>
@@ -338,16 +269,24 @@ public partial class ScanImageModal
                 .ToList();
     }
 
-
-
     private Task CloseCategoryModal()
     {
         _categoryModalVisible = false;
-        _categoryExpense = null;
-
         return Task.CompletedTask;
     }
 
     private Task OnCancelClick()
-        => CancelAsync();
+    {
+        ResetModalData();
+        return CancelAsync();
+    }
+
+    private void ResetModalData()
+    {
+        _expenses.Clear();
+        _image = string.Empty;
+        _errorMessage = string.Empty;
+        _categoryModalVisible = false;
+        _isProcessingImage = false;
+    }        
 }

@@ -3,12 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:ExpenseTracker.Frontend.Mobile"
              xmlns:components="clr-namespace:ExpenseTracker.Frontend.Mobile.Components"
-             x:Class="ExpenseTracker.Frontend.Mobile.MainPage">
+             x:Class="ExpenseTracker.Frontend.Mobile.MainPage"
+            SafeAreaEdges="All"
+             >
 
-    <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
-        <BlazorWebView.RootComponents>
-            <RootComponent Selector="#app" ComponentType="{x:Type components:Routes}" />
-        </BlazorWebView.RootComponents>
-    </BlazorWebView>
+        <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
+            <BlazorWebView.RootComponents>
+                <RootComponent Selector="#app" ComponentType="{x:Type components:Routes}" />
+            </BlazorWebView.RootComponents>
+        </BlazorWebView>
+
 
 </ContentPage>
