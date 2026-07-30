@@ -66,6 +66,7 @@ public partial class ScanImageModal
     }
     private async Task ScanImage(InputFileChangeEventArgs e)
     {
+        ResetModalData();
         var file = e.File;
 
         if (file.Size > MaxOriginalFileSize)
@@ -106,6 +107,16 @@ public partial class ScanImageModal
     }
     private async Task<byte[]> ResizeImageAsync(IBrowserFile file)
     {
+        if (file is CameraBrowserFile)
+        {
+            // Camera photos are already resized client-side (canvas) in camera.js
+            // before being wrapped as a CameraBrowserFile — RequestImageFileAsync
+            // doesn't support custom IBrowserFile implementations, so skip it here.
+            await using var cameraStream = file.OpenReadStream(MaxResizedFileSize);
+            using var cameraMemoryStream = new MemoryStream();
+            await cameraStream.CopyToAsync(cameraMemoryStream);
+            return cameraMemoryStream.ToArray();
+        }
         var resized =
             await file.RequestImageFileAsync(
                 ImageFormat,
