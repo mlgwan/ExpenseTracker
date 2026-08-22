@@ -8,6 +8,13 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.18" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ExpenseService/ItemService/ItemCategoryService (the real, shared business-rule
+         implementations) need the EF Core model to talk to the database directly. -->
+    <ProjectReference Include="..\ExpenseTracker.API.Data\ExpenseTracker.API.Data.csproj" />
   </ItemGroup>
 
 </Project>

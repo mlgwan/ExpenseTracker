@@ -70,9 +70,23 @@
         <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.90" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="10.0.90" />
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.10" />
+        <PackageReference Include="SQLite" Version="3.53.4" />
         <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.12" />
         <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.ios" Version="2.1.12" />
         <PackageReference Include="System.Private.Uri" Version="4.3.2" />
+        <PackageReference Include="MudBlazor" Version="9.7.0" />
+        <!-- Version matches ExpenseTracker.API.csproj. Only the Sqlite provider is needed here;
+             AddDbContext/UseSqlite are called directly in MauiProgram.cs. -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.18" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\ExpenseTracker.Shared\ExpenseTracker.Shared.csproj" />
+        <ProjectReference Include="..\ExpenseTracker.Frontend.UI\ExpenseTracker.Frontend.UI.csproj" />
+        <!-- Reuses the API's EF Core model, application services, and SQLite migrations
+             for on-device local storage: the same code the API runs server-side. -->
+        <ProjectReference Include="..\ExpenseTracker.API.Data\ExpenseTracker.API.Data.csproj" />
+        <ProjectReference Include="..\ExpenseTracker.API.Migrations.Sqlite\ExpenseTracker.API.Migrations.Sqlite.csproj" />
     </ItemGroup>
 
 </Project>

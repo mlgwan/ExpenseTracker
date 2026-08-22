@@ -1,7 +1,6 @@
-using ExpenseTracker.API.Entities;
 using ExpenseTracker.Shared.Dto.ItemCategory;
+using ExpenseTracker.Shared.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseTracker.API.Controllers;
 
@@ -9,136 +8,49 @@ namespace ExpenseTracker.API.Controllers;
 [Route("[controller]")]
 public class ItemCategoryController : ControllerBase
 {
+    private readonly IItemCategoryService _itemCategoryService;
 
-    private readonly ExpenseTrackerDBContext _dbContext;
-    private readonly ILogger<ItemCategoryController> _logger;
-
-    public ItemCategoryController(ExpenseTrackerDBContext dbContext, ILogger<ItemCategoryController> logger)
+    public ItemCategoryController(IItemCategoryService itemCategoryService)
     {
-        _dbContext = dbContext;
-        _logger = logger;
+        _itemCategoryService = itemCategoryService;
     }
-    #region CREATE
+
     [HttpPost]
-    public async Task<IActionResult> Create(ItemCategoryDtoCreate dto, CancellationToken ct)
+    public async Task<IActionResult> Create(ItemCategoryDtoCreate dto)
     {
-        var itemCategory = new ItemCategoryEntity
-        {
-            Id = Guid.NewGuid(),
-            Name = dto.Name
-        };
-
-        _dbContext.ItemCategories.Add(itemCategory);
-        await _dbContext.SaveChangesAsync(ct);
-
-        return CreatedAtAction(nameof(GetById), new { id = itemCategory.Id }, itemCategory);
+        await _itemCategoryService.CreateAsync(dto);
+        return Ok();
     }
-    #endregion
-
-    #region READ
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ItemCategoryDtoRead>>> GetAll(CancellationToken ct)
-    {
-        var data = await _dbContext.ItemCategories
-            .AsNoTracking()
-            .Select(ic => new ItemCategoryDtoRead(
-                ic.Id,
-                ic.Name))
-            .ToListAsync(ct);
-
-        return Ok(data);
-    }
+    public async Task<ActionResult<IEnumerable<ItemCategoryDtoRead>>> GetAll()
+        => Ok(await _itemCategoryService.GetAllAsync());
 
     [HttpGet("id/{id:guid}")]
-    public async Task<ActionResult<ItemCategoryDtoRead>> GetById(Guid id, CancellationToken ct)
+    public async Task<ActionResult<ItemCategoryDtoRead>> GetById(Guid id)
     {
-        var expense = await _dbContext.ItemCategories
-            .AsNoTracking()
-            .Where(ic => ic.Id == id)
-            .Select(ic => new ItemCategoryDtoRead(
-                ic.Id,
-                ic.Name))
-            .FirstOrDefaultAsync(ct);
-
-        if (expense is null)
-        {
-            return NotFound();
-        }
-
-        return Ok(expense);
+        var category = await _itemCategoryService.GetByIdAsync(id);
+        return category is null ? NotFound() : Ok(category);
     }
 
     [HttpGet("name/{name}")]
-    public async Task<ActionResult<ItemCategoryDtoRead>> GetByName(string name, CancellationToken ct)
+    public async Task<ActionResult<ItemCategoryDtoRead>> GetByName(string name)
     {
-        var expense = await _dbContext.ItemCategories
-            .AsNoTracking()
-            .Where(ic => ic.Name == name)
-            .Select(ic => new ItemCategoryDtoRead(
-                ic.Id,
-                ic.Name))
-            .FirstOrDefaultAsync(ct);
-
-        if (expense is null)
-        {
-            return NotFound();
-        }
-
-        return Ok(expense);
+        var category = await _itemCategoryService.GetByNameAsync(name);
+        return category is null ? NotFound() : Ok(category);
     }
 
-    #endregion
-
-    #region UPDATE   
     [HttpPut]
-    public async Task<ActionResult<ItemCategoryDtoUpdate>> Update(ItemCategoryDtoUpdate dto, CancellationToken ct)
+    public async Task<IActionResult> Update(ItemCategoryDtoUpdate dto)
     {
-        if (dto.Id.Equals(Guid.Empty))
-        {
-            return BadRequest("ID required.");
-        }
-        else
-        {
-            var itemCategoryExists = await _dbContext.ItemCategories
-                .AnyAsync(e => e.Id == dto.Id, ct);
-
-            if (!itemCategoryExists)
-            {
-                return NotFound($"Item Category with Id: {dto.Id} not found.");
-            }
-        }
-
-        var ItemCategory = new ItemCategoryEntity
-        {
-            Id = dto.Id,
-            Name = dto.Name,
-        };
-
-        _dbContext.ItemCategories.Update(ItemCategory);
-        await _dbContext.SaveChangesAsync(ct);
-
-        return CreatedAtAction(nameof(GetById), new { id = ItemCategory.Id }, ItemCategory);
+        await _itemCategoryService.UpdateAsync(dto);
+        return Ok();
     }
-    #endregion
 
-    #region DELETE
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var itemCategoryToDelete = await _dbContext.ItemCategories.FindAsync(id);
-        if (itemCategoryToDelete != null)
-        {
-            _dbContext.ItemCategories.Remove(itemCategoryToDelete);
-            await _dbContext.SaveChangesAsync();
-
-            return Ok();
-        }
-        else
-        {
-            return NotFound($"No itemCategory was found with the ID: {id}");
-        }
-        
+        await _itemCategoryService.DeleteAsync(id);
+        return Ok();
     }
-    #endregion
 }

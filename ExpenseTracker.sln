@@ -24,6 +24,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.API.Migratio
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.Frontend.Mobile", "ExpenseTracker.Frontend.Mobile\ExpenseTracker.Frontend.Mobile.csproj", "{21A38B9C-7C45-46DC-8A43-14C13ED72B29}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpenseTracker.Frontend.UI", "ExpenseTracker.Frontend.UI\ExpenseTracker.Frontend.UI.csproj", "{7DE66661-91A1-EB5A-0754-5403D1C00705}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -67,6 +69,10 @@ Global
 		{21A38B9C-7C45-46DC-8A43-14C13ED72B29}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
 		{21A38B9C-7C45-46DC-8A43-14C13ED72B29}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{21A38B9C-7C45-46DC-8A43-14C13ED72B29}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7DE66661-91A1-EB5A-0754-5403D1C00705}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7DE66661-91A1-EB5A-0754-5403D1C00705}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7DE66661-91A1-EB5A-0754-5403D1C00705}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7DE66661-91A1-EB5A-0754-5403D1C00705}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

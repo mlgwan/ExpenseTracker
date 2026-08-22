@@ -1,91 +1,146 @@
-﻿using ExpenseTracker.Shared.Dto.Expense;
-using ExpenseTracker.Shared.Dto.Item;
+using ExpenseTracker.API;
+using ExpenseTracker.API.Entities;
+using ExpenseTracker.Shared.Dto.Expense;
 using ExpenseTracker.Shared.Services.Interfaces;
-using System.Net.Http.Json;
+using ExpenseTracker.Shared.Utils;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace ExpenseTracker.Shared.Services;
 
+// The single implementation of expense business rules. ExpenseTracker.API's ExpenseController
+// registers this over HTTP for the web frontend to call; ExpenseTracker.Frontend.Mobile
+// registers it directly, in-process, against its own local SQLite database.
 public class ExpenseService : IExpenseService
 {
-    private readonly HttpClient _httpClient;
+    private readonly ExpenseTrackerDBContext _dbContext;
 
-    public ExpenseService(IHttpClientFactory factory)
+    public ExpenseService(ExpenseTrackerDBContext dbContext)
     {
-        _httpClient = factory.CreateClient("ApiClient");
+        _dbContext = dbContext;
     }
 
     public async Task<IEnumerable<ExpenseDtoRead>> GetAllAsync()
     {
-        var response = await _httpClient.GetFromJsonAsync<IEnumerable<ExpenseDtoRead>>("Expense");
-        if (response != null)
-        {
-            return response;
-        }
-        else
-        {
-            throw new DataMisalignedException($"Model {nameof(ExpenseDtoRead)} did not match what the API returns in Method {nameof(GetAllAsync)}.");
-        }
+        return await _dbContext.Expenses
+            .AsNoTracking()
+            .Select(e => new ExpenseDtoRead(
+                e.Id,
+                e.ItemId,
+                e.Cost,
+                e.Date,
+                e.Item != null ? e.Item.Name : null))
+            .ToListAsync();
     }
 
     public async Task<ExpenseDtoRead> GetByIdAsync(Guid id)
     {
-        var response = await _httpClient.GetFromJsonAsync<ExpenseDtoRead>($"Expense/{id}");
-        if (response != null)
-        {
-            return response;
-        }
-        else
-        {
-            throw new DataMisalignedException($"Model {nameof(ExpenseDtoRead)} did not match what the API returns in Method {nameof(GetByIdAsync)}.");
-        }
+        var expense = await _dbContext.Expenses
+            .AsNoTracking()
+            .Where(e => e.Id == id)
+            .Select(e => new ExpenseDtoRead(
+                e.Id,
+                e.ItemId,
+                e.Cost,
+                e.Date,
+                e.Item != null ? e.Item.Name : null))
+            .FirstOrDefaultAsync();
+
+        if (expense is null)
+            throw new KeyNotFoundException($"Expense with Id: {id} not found.");
+
+        return expense;
     }
 
     public async Task CreateAsync(ExpenseDtoCreate dto)
     {
-        var resp = await _httpClient.PostAsJsonAsync("Expense", dto);
+        Validator.ValidateObject(dto, new ValidationContext(dto), validateAllProperties: true);
 
-        if (!resp.IsSuccessStatusCode)
+        if (dto.ItemId != null)
         {
-            var body = await resp.Content.ReadAsStringAsync();
-            throw new HttpRequestException(
-                $"Create expense failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+            var itemExists = await _dbContext.Items.AnyAsync(i => i.Id == dto.ItemId);
+            if (!itemExists)
+                throw new KeyNotFoundException($"Item with Id: {dto.ItemId} not found.");
         }
 
+        var entity = new ExpenseEntity
+        {
+            Id = Guid.NewGuid(),
+            ItemId = dto.ItemId,
+            Cost = dto.Cost,
+            Date = dto.Date.ToUtcSafe()
+        };
+
+        _dbContext.Expenses.Add(entity);
+        await _dbContext.SaveChangesAsync();
     }
 
     public async Task CreateInBulkAsync(List<ExpenseDtoCreate> dtos)
     {
-        var resp = await _httpClient.PostAsJsonAsync("Expense/bulk", dtos);
+        if (dtos.Count == 0)
+            throw new ArgumentException("No expenses provided.");
 
-        if (!resp.IsSuccessStatusCode)
+        foreach (var dto in dtos)
         {
-            var body = await resp.Content.ReadAsStringAsync();
-            throw new HttpRequestException(
-                $"Create expenses in bulk failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+            Validator.ValidateObject(dto, new ValidationContext(dto), validateAllProperties: true);
         }
 
+        var itemIds = dtos
+            .Where(x => x.ItemId.HasValue)
+            .Select(x => x.ItemId!.Value)
+            .Distinct()
+            .ToList();
+
+        var existingItemIds = await _dbContext.Items
+            .Where(i => itemIds.Contains(i.Id))
+            .Select(i => i.Id)
+            .ToListAsync();
+
+        var missingIds = itemIds.Except(existingItemIds).ToList();
+        if (missingIds.Any())
+            throw new KeyNotFoundException($"Items not found: {string.Join(", ", missingIds)}");
+
+        var entities = dtos.Select(dto => new ExpenseEntity
+        {
+            Id = Guid.NewGuid(),
+            ItemId = dto.ItemId,
+            Cost = dto.Cost,
+            Date = dto.Date.ToUtcSafe()
+        }).ToList();
+
+        _dbContext.Expenses.AddRange(entities);
+        await _dbContext.SaveChangesAsync();
     }
+
     public async Task UpdateAsync(ExpenseDtoUpdate dto)
     {
-        var resp = await _httpClient.PutAsJsonAsync("Expense", dto);
+        Validator.ValidateObject(dto, new ValidationContext(dto), validateAllProperties: true);
 
-        if (!resp.IsSuccessStatusCode)
+        var expense = await _dbContext.Expenses.FindAsync(dto.Id);
+        if (expense is null)
+            throw new KeyNotFoundException($"Expense with Id: {dto.Id} not found.");
+
+        if (dto.ItemId != null)
         {
-            var body = await resp.Content.ReadAsStringAsync();
-            throw new HttpRequestException(
-                $"Create expense failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
+            var itemExists = await _dbContext.Items.AnyAsync(i => i.Id == dto.ItemId);
+            if (!itemExists)
+                throw new KeyNotFoundException($"Item with Id: {dto.ItemId} not found.");
         }
+
+        expense.ItemId = dto.ItemId;
+        expense.Cost = dto.Cost;
+        expense.Date = dto.Date.ToUtcSafe();
+
+        await _dbContext.SaveChangesAsync();
     }
 
     public async Task DeleteAsync(Guid id)
     {
-        var resp = await _httpClient.DeleteAsync($"Expense/{id}");
+        var expense = await _dbContext.Expenses.FindAsync(id);
+        if (expense is null)
+            throw new KeyNotFoundException($"No Expense was found with the ID: {id}");
 
-        if (!resp.IsSuccessStatusCode)
-        {
-            var body = await resp.Content.ReadAsStringAsync();
-            throw new HttpRequestException($"Delete expense with id: {id} failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
-        }
+        _dbContext.Expenses.Remove(expense);
+        await _dbContext.SaveChangesAsync();
     }
-
 }

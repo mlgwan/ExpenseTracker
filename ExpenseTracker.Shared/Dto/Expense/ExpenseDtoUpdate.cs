@@ -1,6 +1,8 @@
-﻿namespace ExpenseTracker.Shared.Dto.Expense;
+﻿using ExpenseTracker.Shared.Validations;
+
+namespace ExpenseTracker.Shared.Dto.Expense;
 public record ExpenseDtoUpdate(
     Guid Id,
     Guid? ItemId,
-    decimal Cost,
+    [property: CurrencyAmount] decimal Cost,
     DateTime Date);

@@ -1,101 +1,109 @@
-﻿using ExpenseTracker.Shared.Services.Interfaces;
+using ExpenseTracker.API;
+using ExpenseTracker.API.Entities;
 using ExpenseTracker.Shared.Dto.Item;
-using System.Net.Http.Json;
+using ExpenseTracker.Shared.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
-namespace ExpenseTracker.Shared.Services
+namespace ExpenseTracker.Shared.Services;
+
+// See ExpenseService for the pattern this follows.
+public class ItemService : IItemService
 {
-    public class ItemService : IItemService
+    private readonly ExpenseTrackerDBContext _dbContext;
+
+    public ItemService(ExpenseTrackerDBContext dbContext)
     {
-        private readonly HttpClient _httpClient;
+        _dbContext = dbContext;
+    }
 
-        public ItemService(IHttpClientFactory factory)
+    public async Task<IEnumerable<ItemDtoRead>> GetAllAsync()
+    {
+        return await _dbContext.Items
+            .AsNoTracking()
+            .Select(i => new ItemDtoRead(
+                i.Id,
+                i.Name,
+                i.ItemCategoryId,
+                i.ItemCategory != null ? i.ItemCategory.Name : ""))
+            .ToListAsync();
+    }
+
+    public async Task<ItemDtoRead> GetByIdAsync(Guid id)
+    {
+        var item = await _dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.Id == id)
+            .Select(i => new ItemDtoRead(
+                i.Id,
+                i.Name,
+                i.ItemCategoryId,
+                i.ItemCategory != null ? i.ItemCategory.Name : ""))
+            .FirstOrDefaultAsync();
+
+        if (item is null)
+            throw new KeyNotFoundException($"Item with Id: {id} not found.");
+
+        return item;
+    }
+
+    public async Task<IEnumerable<ItemDtoRead>> GetByCategoryIdAsync(Guid categoryId)
+    {
+        return await _dbContext.Items
+            .AsNoTracking()
+            .Where(i => i.ItemCategoryId == categoryId)
+            .Select(i => new ItemDtoRead(
+                i.Id,
+                i.Name,
+                i.ItemCategoryId,
+                i.ItemCategory != null ? i.ItemCategory.Name : ""))
+            .ToListAsync();
+    }
+
+    public async Task<Guid> CreateAsync(ItemDtoCreate dto)
+    {
+        var itemCategoryExists = await _dbContext.ItemCategories.AnyAsync(c => c.Id == dto.ItemCategoryId);
+        if (!itemCategoryExists)
+            throw new KeyNotFoundException("ItemCategory not found.");
+
+        var item = new ItemEntity
         {
-            _httpClient = factory.CreateClient("ApiClient");
-        }
-        public async Task<IEnumerable<ItemDtoRead>> GetAllAsync()
+            Id = Guid.NewGuid(),
+            Name = dto.Name,
+            ItemCategoryId = dto.ItemCategoryId
+        };
+
+        _dbContext.Items.Add(item);
+        await _dbContext.SaveChangesAsync();
+
+        return item.Id;
+    }
+
+    public async Task UpdateAsync(ItemDtoUpdate dto)
+    {
+        var item = await _dbContext.Items.FindAsync(dto.Id);
+        if (item is null)
+            throw new KeyNotFoundException($"Item with Id: {dto.Id} not found.");
+
+        if (!dto.ItemCategoryId.Equals(Guid.Empty))
         {
-            var response = await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>("Item");
-
-            if (response != null)
-            {
-                return response;
-            }
-            else
-            {
-                throw new DataMisalignedException($"Model {nameof(ItemDtoRead)} did not match what the API returns in Method {nameof(GetAllAsync)}.");
-            }
-        }
-
-        public async Task<ItemDtoRead> GetByIdAsync(Guid id)
-        {
-            var response = await _httpClient.GetFromJsonAsync<ItemDtoRead>($"Item/{id}");
-
-            if (response != null)
-            {
-                return response;
-            }
-            else
-            {
-                throw new DataMisalignedException($"Model {nameof(ItemDtoRead)} did not match what the API returns in Method {nameof(GetByIdAsync)}.");
-            }
-        }
-
-        public async Task<IEnumerable<ItemDtoRead>> GetByCategoryIdAsync(Guid categoryId)
-        {
-            var response = await _httpClient.GetFromJsonAsync<IEnumerable<ItemDtoRead>>($"Item/categoryId:{categoryId}");
-            if (response != null)
-            {
-                return response;
-            }
-            else
-            {
-                throw new DataMisalignedException($"Model {nameof(ItemDtoRead)} did not match what the API returns in Method {nameof(GetByCategoryIdAsync)}.");
-            }
-        }
-
-        public async Task<Guid> CreateAsync(ItemDtoCreate dto)
-        {
-            var resp = await _httpClient.PostAsJsonAsync("Item", dto);
-
-            if (!resp.IsSuccessStatusCode)
-            {
-                var body = await resp.Content.ReadAsStringAsync();
-                throw new HttpRequestException(
-                    $"Create Item failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
-            }
-
-            var createdItem =
-                await resp.Content.ReadFromJsonAsync<ItemDtoRead>();
-
-            if (createdItem == null)
-            {
-                throw new DataMisalignedException($"Model {nameof(ItemDtoRead)} did not match what the API returns.");
-            }
-
-            return createdItem.Id;
-        }
-        public async Task UpdateAsync(ItemDtoUpdate dto)
-        {
-            var resp = await _httpClient.PutAsJsonAsync("Item", dto);
-
-            if (!resp.IsSuccessStatusCode)
-            {
-                var body = await resp.Content.ReadAsStringAsync();
-                throw new HttpRequestException(
-                    $"Update Item failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
-            }
-        }
-        public async Task DeleteAsync(Guid id)
-        {
-            var resp = await _httpClient.DeleteAsync($"Item/{id}");
-
-            if (!resp.IsSuccessStatusCode)
-            {
-                var body = await resp.Content.ReadAsStringAsync();
-                throw new HttpRequestException($"Delete item with id: {id} failed: {(int)resp.StatusCode} {resp.ReasonPhrase}. Body: {body}");
-            }
+            var itemCategoryExists = await _dbContext.ItemCategories.AnyAsync(c => c.Id == dto.ItemCategoryId);
+            if (!itemCategoryExists)
+                throw new KeyNotFoundException($"Item Category with Id: {dto.ItemCategoryId} not found.");
         }
 
+        item.Name = dto.Name;
+        item.ItemCategoryId = dto.ItemCategoryId;
 
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var item = await _dbContext.Items.FindAsync(id);
+        if (item is null)
+            throw new KeyNotFoundException($"No item was found with the ID: {id}");
+
+        _dbContext.Items.Remove(item);
+        await _dbContext.SaveChangesAsync();
     }
 }

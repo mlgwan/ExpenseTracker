@@ -1,0 +1,47 @@
+<div class="accordion mb-2" id="@AccordionId">
+
+    <div class="accordion-item">
+
+        <h2 class="accordion-header">
+
+            <button class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#@CollapseId">
+
+                <div class="d-flex justify-content-between w-100 me-3">
+
+                    <strong>
+                        @MonthGroup.Month.ToString("MMMM yyyy")
+                    </strong>
+
+                    <span class="text-muted">
+                        @MonthGroup.Count expenses |
+                        @MonthGroup.Total.ToString("C")
+                    </span>
+
+                </div>
+
+            </button>
+
+        </h2>
+
+        <div id="@CollapseId"
+             class="accordion-collapse collapse">
+
+            <div class="accordion-body">
+
+                @foreach (var day in MonthGroup.Days)
+                {
+                    <ExpenseDayAccordion DayGroup="day"
+                                         OnEditExpense="OnEditExpense"
+                                         OnDeleteExpense="OnDeleteExpense" />
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

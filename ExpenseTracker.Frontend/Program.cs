@@ -1,4 +1,5 @@
 using ExpenseTracker.Frontend.Components;
+using ExpenseTracker.Frontend.Services;
 using ExpenseTracker.Shared.Services;
 using ExpenseTracker.Shared.Services.Interfaces;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -14,9 +15,9 @@ var apiBaseUrl = Environment.GetEnvironmentVariable("ApiBaseUrl")
     ?? builder.Configuration["ApiBaseUrl"]
     ?? throw new InvalidOperationException("ApiBaseUrl must be configured");
 
-builder.Services.AddScoped<IExpenseService, ExpenseService>();
-builder.Services.AddScoped<IItemCategoryService, ItemCategoryService>();
-builder.Services.AddScoped<IItemService, ItemService>();
+builder.Services.AddScoped<IExpenseService, HttpExpenseService>();
+builder.Services.AddScoped<IItemCategoryService, HttpItemCategoryService>();
+builder.Services.AddScoped<IItemService, HttpItemService>();
 
 builder.Services.AddHttpClient("ApiClient", client =>
 {
@@ -63,6 +64,8 @@ app.UseStaticFiles();
 app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
+    .AddAdditionalAssemblies(
+        typeof(ExpenseTracker.Frontend.UI.Components.Pages.Overview).Assembly)
     .AddInteractiveServerRenderMode();
 
 app.Run();

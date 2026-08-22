@@ -1,0 +1,77 @@
+@namespace ExpenseTracker.Frontend.UI.Components
+@using ExpenseTracker.Frontend.UI.Components.Modals;
+@inherits ModalComponentBase
+@if (Visible)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="@TitleId">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 id="@TitleId" class="modal-title">@Title</h5>
+                    <button type="button"
+                            class="btn-close"
+                            aria-label="Close"
+                            @onclick="OnCancel"
+                            disabled="@Saving"></button>
+                </div>
+
+                <EditForm Model="_vm" OnValidSubmit="HandleSubmitAsync">
+                    <DataAnnotationsValidator />
+
+                    <div class="modal-body">
+
+                        <div>
+                            <!-- Item selector -->
+                            <div class="mb-3">
+                                <label class="form-label">Item (optional)</label>
+                                <InputSelect class="form-select" @bind-Value="_vm.ItemIdString" disabled="@Saving">
+                                    <option value="">- No item -</option>
+                                    @if (Items is not null)
+                                    {
+                                        @foreach (var it in Items)
+                                        {
+                                            <option value="@it.Id.ToString()">@it.Name</option>
+                                        }
+                                    }
+                                </InputSelect>
+                            </div>
+
+                            <!-- Cost -->
+                            <div class="mb-3">
+                                <label class="form-label">Cost</label>
+                                <InputNumber class="form-control" @bind-Value="_vm.Cost" disabled="@Saving" step="0.01" />
+                                <ValidationMessage For="@(() => _vm.Cost)" />
+                            </div>
+
+                            <!-- Date -->
+                            <div class="mb-3">
+                                <label class="form-label">Date</label>
+                                <InputDate class="form-control" @bind-Value="_vm.Date" disabled="@Saving" />
+                                <ValidationMessage For="@(() => _vm.Date)" />
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                @onclick="OnCancel"
+                                disabled="@Saving">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                disabled="@Saving">
+                            @(Saving ? "Saving..." : SubmitLabel)
+                        </button>
+                    </div>
+                </EditForm>
+
+            </div>
+        </div>
+    </div>
+}

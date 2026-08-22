@@ -1,14 +1,28 @@
 using ExpenseTracker.API;
+using ExpenseTracker.API.Filters;
+using ExpenseTracker.Shared.Services;
+using ExpenseTracker.Shared.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ApiExceptionFilter>();
+});
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Application services (ExpenseTracker.Shared.Services): the controllers below are thin HTTP
+// adapters over these -- the same implementations ExpenseTracker.Frontend.Mobile registers
+// directly (see MauiProgram.cs) against its local SQLite database, so the business rules only
+// exist in one place.
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
+builder.Services.AddScoped<IItemService, ItemService>();
+builder.Services.AddScoped<IItemCategoryService, ItemCategoryService>();
 
 var provider =
     builder.Configuration["provider"] // for the migration scrpt Add-Migration.ps1
