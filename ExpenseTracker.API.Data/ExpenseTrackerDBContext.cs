@@ -1,7 +1,7 @@
 ﻿using ExpenseTracker.API.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace ExpenseTracker.API;
+namespace ExpenseTracker.API.Data;
 
 public class ExpenseTrackerDBContext(DbContextOptions<ExpenseTrackerDBContext> options) : DbContext(options)
 {

@@ -4,5 +4,5 @@ namespace ExpenseTracker.Shared.Dto.Expense;
 
 public record ExpenseDtoCreate(
     Guid? ItemId,
-    [property: CurrencyAmount] decimal Cost,
+    [CurrencyAmount] decimal Cost,
     DateTime Date);

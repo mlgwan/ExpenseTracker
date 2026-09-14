@@ -1,4 +1,4 @@
-using ExpenseTracker.API;
+using ExpenseTracker.API.Data;
 using ExpenseTracker.API.Entities;
 using ExpenseTracker.Shared.Dto.Item;
 using ExpenseTracker.Shared.Services.Interfaces;
